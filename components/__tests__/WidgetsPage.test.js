@@ -2,11 +2,7 @@
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
 // ── Mock GNOME imports ──────────────────────────────────────────────────────
-const { mockSt, mockClutter, MockMixerControl } = vi.hoisted(() => {
-    function MockMixerControl() {
-        this.open = vi.fn();
-        this.close = vi.fn();
-    }
+const { mockSt, mockClutter } = vi.hoisted(() => {
     function MockLabel(opts) {
         Object.assign(this, opts);
         this.destroy = vi.fn();
@@ -34,14 +30,13 @@ const { mockSt, mockClutter, MockMixerControl } = vi.hoisted(() => {
         mockClutter: {
             Orientation: { VERTICAL: 1 },
         },
-        MockMixerControl,
     };
 });
 
 vi.mock('gi://St', () => ({ default: mockSt }));
 vi.mock('gi://Clutter', () => ({ default: mockClutter }));
-vi.mock('gi://Gvc', () => ({
-    default: { MixerControl: MockMixerControl },
+vi.mock('resource:///org/gnome/shell/ui/status/volume.js', () => ({
+    getMixerControl: () => ({}),
 }));
 
 // ── Mock widget registry ────────────────────────────────────────────────────

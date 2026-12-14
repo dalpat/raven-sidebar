@@ -1,14 +1,14 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
-import Gvc from 'gi://Gvc';
+import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
 import { Component } from './Component.js';
 import { WIDGETS } from './widgets/index.js';
 
 export class WidgetsPage extends Component {
     constructor() {
         super();
-        this._mixer = this._createMixer();
-        const deps  = { mixer: this._mixer };
+        // GNOME Shell's own mixer. It is shared, so never close it here.
+        const deps = { mixer: getMixerControl() };
 
         this._widgets = [];
         this._errorActors = [];
@@ -51,23 +51,10 @@ export class WidgetsPage extends Component {
         for (const widget of this._widgets) {
             widget.destroy();
         }
-        this._teardownMixer();
         super.destroy();
     }
 
     // --- private ---
-
-    _createMixer() {
-        const mixer = new Gvc.MixerControl({ name: 'Raven Sidebar' });
-        mixer.open();
-        return mixer;
-    }
-
-    _teardownMixer() {
-        if (!this._mixer) return;
-        this._mixer.close();
-        this._mixer = null;
-    }
 
     _safeBuild(tag, fn) {
         try {
