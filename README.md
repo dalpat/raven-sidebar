@@ -4,7 +4,7 @@
   <img src="icons/256x256/extension.png" alt="Raven Sidebar" width="120" height="120">
 </p>
 
-A right-hand sidebar for GNOME Shell. It collects the things I kept opening separate menus for: media controls, quick toggles, audio and brightness sliders, a calendar, battery, and notifications. It slides in from the edge over a frosted-glass background and stays out of the way the rest of the time.
+A right-hand sidebar for GNOME Shell with a clock, a calendar, sound and brightness sliders, and your notifications. It slides in from the edge and stays out of the way the rest of the time.
 
 ![Dark theme](assets/dark.png)
 ![Light theme](assets/light.png)
@@ -13,13 +13,9 @@ A right-hand sidebar for GNOME Shell. It collects the things I kept opening sepa
 
 The sidebar has two tabs. The Widgets tab stacks:
 
-- A clock and a month calendar you can page through
-- **Now Playing** — title, artist, a scrubber, and play/skip controls for whatever's running. It talks to anything that speaks MPRIS (Spotify, browsers, most music apps).
-- **Quick toggles** for Wi-Fi, Bluetooth, Do Not Disturb and Night Light
+- A clock
 - Volume, microphone and brightness sliders
-- **Battery** with time remaining and a power-profile switch, plus a separate battery-health readout
-- A **habit tracker** — add a habit, tap it once a day, see the week at a glance
-- Your local IP addresses
+- A month calendar you can page through
 
 The Notifications tab mirrors the system tray: dismiss them one at a time or clear the lot.
 
@@ -27,10 +23,10 @@ The colours follow your system theme and accent automatically — light or dark,
 
 ## Requirements
 
-- GNOME Shell 45–50
-- NetworkManager, UPower, and a PulseAudio or PipeWire setup — all standard on a normal GNOME desktop
+- GNOME Shell 45–51
+- PulseAudio or PipeWire for the sound sliders
 
-Some widgets depend on optional pieces and simply hide themselves when those aren't around: the power-profile switch needs power-profiles-daemon, the brightness slider needs GNOME 49 or newer, and album art currently only shows for locally-stored files.
+The brightness slider needs GNOME 49 or newer and a screen with a backlight that GNOME can control. On older versions it is hidden.
 
 ## Install
 
@@ -42,7 +38,13 @@ cd raven-sidebar
 ./install.sh
 ```
 
-Then turn on "Raven Sidebar" in the Extensions app. On Wayland you have to log out and back in the first time before the shell will load it.
+Log out and log in again so the shell can find the new files. Then turn on "Raven Sidebar" in the Extensions app, or run:
+
+```bash
+gnome-extensions enable raven-sidebar@dalpat.github.io
+```
+
+Run `./install.sh` again after an update. It replaces the old copy.
 
 ## Using it
 
@@ -54,7 +56,8 @@ There's no preferences window yet, so the toggle shortcut lives in GSettings:
 
 ```bash
 # rebind the toggle shortcut
-gsettings set org.gnome.shell.extensions.raven-sidebar toggle-raven "['<Super>n']"
+gsettings --schemadir ~/.local/share/gnome-shell/extensions/raven-sidebar@dalpat.github.io/schemas \
+  set org.gnome.shell.extensions.raven-sidebar toggle-raven "['<Super>n']"
 ```
 
 ## Developing

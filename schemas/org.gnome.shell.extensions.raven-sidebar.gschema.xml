@@ -8,8 +8,7 @@
       <summary>Toggle Raven Sidebar</summary>
       <description>
         Keyboard shortcut to show or hide the Raven sidebar.
-        Change with: gsettings set org.gnome.shell.extensions.raven-sidebar
-                     toggle-raven "['&lt;Super&gt;n']"
+        See the README for how to change it.
       </description>
     </key>
 
