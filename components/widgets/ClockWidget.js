@@ -3,25 +3,6 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import { BaseWidget } from '../BaseWidget.js';
 
-export const CSS = `
-.raven-clock-box {
-    padding: 20px 24px 8px;
-    spacing: 2px;
-}
-.raven-clock-day {
-    font-size: 11pt;
-    letter-spacing: 1px;
-}
-.raven-clock-date {
-    font-size: 18pt;
-    font-weight: bold;
-}
-.raven-clock-time {
-    font-size: 46pt;
-    font-weight: bold;
-}
-`;
-
 export class ClockWidget extends BaseWidget {
     constructor(deps) {
         super(deps);

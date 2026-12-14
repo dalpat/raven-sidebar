@@ -49,7 +49,6 @@ let WIDGETS = [];
 
 vi.mock('../widgets/index.js', () => ({
     get WIDGETS() { return WIDGETS; },
-    WIDGET_CSS: '',
 }));
 
 // ── Import after mocks ──────────────────────────────────────────────────────

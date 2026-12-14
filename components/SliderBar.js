@@ -3,23 +3,8 @@ import Clutter from 'gi://Clutter';
 import { Component } from './Component.js';
 
 const BAR_H      = 6;
-const TRACK_H    = 22;
 const RADIUS     = 3;
 const THUMB_R    = 7;
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-// The Cairo paint can't read CSS colours directly. A hidden probe actor carries
-// the system accent on a *standard* property (background-color), which the paint
-// reads back as a resolved colour from its theme node. Track/thumb use the themed
-// foreground. Nothing is hardcoded — see _build / _onRepaint.
-export const CSS = `
-.raven-slider-track {
-    height: ${TRACK_H}px;
-}
-.raven-slider-accent {
-    background-color: -st-accent-color;
-}
-`;
 
 // Normalise a themed colour (Clutter.Color is 0–255, Cogl.Color is 0–1) to the
 // 0–1 floats Cairo expects.

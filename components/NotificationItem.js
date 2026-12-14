@@ -4,37 +4,6 @@ import { Component } from './Component.js';
 
 const ELLIPSIZE_END = 3; // Pango.EllipsizeMode.END (Pango not imported to avoid crash)
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-notif-item {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 10px;
-    padding: 12px 14px;
-    spacing: 12px;
-}
-.raven-notif-text-box {
-    spacing: 3px;
-}
-.raven-notif-title {
-    font-size: 10pt;
-    font-weight: 600;
-}
-.raven-notif-body {
-    font-size: 9pt;
-    line-height: 1.4;
-}
-.raven-dismiss-btn {
-    padding: 4px 6px;
-    border-radius: 6px;
-    background-color: transparent;
-    border: none;
-    transition-duration: 120ms;
-}
-.raven-dismiss-btn:hover {
-    background-color: st-transparentize(-st-accent-color, 0.88);
-}
-`;
-
 // Stateless single-notification row. Props: { notification }
 // Dismiss button calls notification.destroy(), which signals the parent list.
 export class NotificationItem extends Component {

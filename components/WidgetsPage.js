@@ -4,26 +4,6 @@ import Gvc from 'gi://Gvc';
 import { Component } from './Component.js';
 import { WIDGETS } from './widgets/index.js';
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-widgets-content {
-    padding: 16px;
-    spacing: 12px;
-}
-.raven-section-label {
-    font-size: 7.5pt;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    margin-top: 2px;
-}
-.raven-error-label {
-    background-color: st-transparentize(-st-accent-color, 0.9);
-    border-radius: 6px;
-    padding: 8px;
-    font-size: 9pt;
-}
-`;
-
 export class WidgetsPage extends Component {
     constructor() {
         super();

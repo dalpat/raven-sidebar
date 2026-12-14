@@ -4,24 +4,6 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { BaseWidget } from '../BaseWidget.js';
 import { SliderBar } from '../SliderBar.js';
 
-export const CSS = `
-.raven-brightness-section {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 12px;
-    padding: 14px 16px;
-    spacing: 10px;
-}
-.raven-brightness-header {
-    spacing: 10px;
-}
-.raven-brightness-label {
-    font-size: 10pt;
-}
-.raven-brightness-perc {
-    font-size: 9pt;
-}
-`;
-
 export class BrightnessWidget extends BaseWidget {
     static isAvailable(deps) {
         return !!Main.brightnessManager;

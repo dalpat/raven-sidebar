@@ -4,24 +4,6 @@ import Gvc from 'gi://Gvc';
 import { BaseWidget } from '../BaseWidget.js';
 import { SliderBar } from '../SliderBar.js';
 
-export const CSS = `
-.raven-mic-section {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 12px;
-    padding: 14px 16px;
-    spacing: 10px;
-}
-.raven-mic-header {
-    spacing: 10px;
-}
-.raven-mic-label {
-    font-size: 10pt;
-}
-.raven-mic-perc {
-    font-size: 9pt;
-}
-`;
-
 export class MicWidget extends BaseWidget {
     constructor(deps) {
         super(deps);

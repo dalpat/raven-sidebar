@@ -4,24 +4,6 @@ import Gvc from 'gi://Gvc';
 import { BaseWidget } from '../BaseWidget.js';
 import { SliderBar } from '../SliderBar.js';
 
-export const CSS = `
-.raven-volume-section {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 12px;
-    padding: 14px 16px;
-    spacing: 10px;
-}
-.raven-volume-header {
-    spacing: 10px;
-}
-.raven-volume-label {
-    font-size: 10pt;
-}
-.raven-volume-perc {
-    font-size: 9pt;
-}
-`;
-
 export class VolumeWidget extends BaseWidget {
     static get section() { return 'Audio & Display'; }
 

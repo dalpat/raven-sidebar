@@ -3,14 +3,6 @@ import Clutter from 'gi://Clutter';
 import { Component } from './Component.js';
 import { NotificationList } from './NotificationList.js';
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-notifs-content {
-    padding: 16px;
-    spacing: 8px;
-}
-`;
-
 // Notifications tab: scroll view wrapping a live NotificationList.
 export class NotificationsPage extends Component {
     constructor() {

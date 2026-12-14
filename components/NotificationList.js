@@ -4,41 +4,6 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Component } from './Component.js';
 import { NotificationItem } from './NotificationItem.js';
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-notif-list {
-    spacing: 4px;
-}
-.raven-notif-list-header {
-    spacing: 8px;
-    margin-bottom: 4px;
-}
-.raven-notif-count-label {
-    font-size: 7.5pt;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-}
-.raven-notif-items {
-    spacing: 4px;
-}
-.raven-notif-empty {
-    font-size: 10pt;
-    padding: 24px 0;
-    text-align: center;
-}
-.raven-clear-btn {
-    font-size: 8pt;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background-color: st-transparentize(-st-accent-color, 0.86);
-    border: none;
-    transition-duration: 120ms;
-}
-.raven-clear-btn:hover {
-    background-color: st-transparentize(-st-accent-color, 0.78);
-}
-`;
-
 // Live notification list. Connects to MessageTray signals and manages NotificationItem
 // instances. Call refresh() to pick up any notifications that arrived while hidden.
 export class NotificationList extends Component {

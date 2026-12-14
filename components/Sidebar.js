@@ -9,20 +9,6 @@ import { NotificationsPage } from "./NotificationsPage.js";
 const WIDTH = 380;
 const DURATION = 250;
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-// The panel inherits the shell's themed menu surface via the 'popup-menu-content'
-// class (see _buildShell): an opaque background and foreground colour that follow
-// the system light/dark theme. Here we only reset geometry for a full-height edge
-// panel — no colours, so nothing is hardcoded and it tracks the system theme.
-export const CSS = `
-.raven-sidebar {
-    border-radius: 0;
-    padding: 0;
-    box-shadow: none;
-    border: none;
-}
-`;
-
 // Top-level sidebar component.
 // Manages the overlay, shell container, tab bar, and the two pages.
 // Exposes toggle() / show() / hide().
