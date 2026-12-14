@@ -84,54 +84,20 @@
     font-weight: bold;
 }
 
-/* Volume */
-.raven-volume-section {
+/* Slider card: volume, microphone, brightness */
+.raven-slider-section {
     background-color: st-transparentize(-st-accent-color, 0.93);
     border-radius: 12px;
     padding: 14px 16px;
     spacing: 10px;
 }
-.raven-volume-header {
+.raven-slider-header {
     spacing: 10px;
 }
-.raven-volume-label {
+.raven-slider-label {
     font-size: 10pt;
 }
-.raven-volume-perc {
-    font-size: 9pt;
-}
-
-/* Microphone */
-.raven-mic-section {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 12px;
-    padding: 14px 16px;
-    spacing: 10px;
-}
-.raven-mic-header {
-    spacing: 10px;
-}
-.raven-mic-label {
-    font-size: 10pt;
-}
-.raven-mic-perc {
-    font-size: 9pt;
-}
-
-/* Brightness */
-.raven-brightness-section {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 12px;
-    padding: 14px 16px;
-    spacing: 10px;
-}
-.raven-brightness-header {
-    spacing: 10px;
-}
-.raven-brightness-label {
-    font-size: 10pt;
-}
-.raven-brightness-perc {
+.raven-slider-perc {
     font-size: 9pt;
 }
 

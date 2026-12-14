@@ -1,6 +1,5 @@
 import { ClockWidget } from './ClockWidget.js';
-import { VolumeWidget } from './VolumeWidget.js';
-import { MicWidget } from './MicWidget.js';
+import { VolumeWidget, MicWidget } from './AudioWidgets.js';
 import { BrightnessWidget } from './BrightnessWidget.js';
 import { CalendarWidget } from './CalendarWidget.js';
 
