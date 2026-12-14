@@ -1,15 +1,21 @@
 #!/bin/bash
+# Copy Raven Sidebar from this folder into the GNOME extensions folder.
+set -euo pipefail
 
-DEST=~/.local/share/gnome-shell/extensions/raven-sidebar@dalpat.github.io
+UUID="raven-sidebar@dalpat.github.io"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
 
-echo "Copying files..."
-cp -r ~/development/gnome-extensions/raven-sidebar/* "$DEST"/
+echo "Copying files to $DEST"
+# Remove the old copy first, so deleted files do not stay behind. If DEST is a
+# symlink, rm removes only the link, never the folder it points to.
+rm -rf "${DEST:?}"
+mkdir -p "$DEST"
+cp -r "$SRC"/{extension.js,metadata.json,stylesheet.css,components,icons,schemas,LICENSE} "$DEST"/
+rm -rf "$DEST/components/__tests__"
 
-echo "Compiling schemas..."
-glib-compile-schemas "$DEST/schemas/"
+echo "Compiling schemas"
+glib-compile-schemas "$DEST/schemas"
 
-echo "Restarting extension..."
-gnome-extensions disable raven-sidebar@dalpat.github.io
-gnome-extensions enable  raven-sidebar@dalpat.github.io
-
-echo "Done. Hotkey: Super+\\ (change via gsettings — see schemas/README below)"
+echo "Done. Log out and log in again, then run:"
+echo "  gnome-extensions enable $UUID"
