@@ -25,11 +25,10 @@ export const CSS = `
 `;
 
 export class WidgetsPage extends Component {
-    constructor({ net, power, settings } = {}) {
+    constructor() {
         super();
-        this._net   = net ?? null;
         this._mixer = this._createMixer();
-        const deps  = { mixer: this._mixer, net: this._net, power: power ?? null, settings: settings ?? null };
+        const deps  = { mixer: this._mixer };
 
         this._widgets = [];
         this._errorActors = [];

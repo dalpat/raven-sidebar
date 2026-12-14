@@ -12,7 +12,7 @@ export default class RavenSidebarExtension extends Extension {
     enable() {
         this._styles  = new StyleManager();
         this._styles.load();
-        this._sidebar = new Sidebar({ settings: this.getSettings() });
+        this._sidebar = new Sidebar();
         this._buildButton();
         this._registerKeybinding();
     }

@@ -5,8 +5,6 @@ import { Component } from "./Component.js";
 import { TabBar, TAB } from "./TabBar.js";
 import { WidgetsPage } from "./WidgetsPage.js";
 import { NotificationsPage } from "./NotificationsPage.js";
-import { NetworkService } from "./NetworkService.js";
-import { PowerService } from "./PowerService.js";
 
 const WIDTH = 380;
 const DURATION = 250;
@@ -25,21 +23,19 @@ export const CSS = `
 }
 `;
 
-// Top-level sidebar component. Props: { settings: Gio.Settings }
+// Top-level sidebar component.
 // Manages the overlay, shell container, tab bar, and the two pages.
 // Exposes toggle() / show() / hide().
 //
 // Does NOT extend Component because it has two root chrome actors (_overlay, _shell)
 // rather than a single this.actor. Uses _disconnectAll() from the base for signal cleanup.
 export class Sidebar extends Component {
-  constructor({ settings }) {
+  constructor() {
     super();
     this._open = false;
 
-    this._net = new NetworkService();
-    this._power = new PowerService();
     this._tabBar = new TabBar({ onSwitch: (tab) => this._onTabSwitch(tab) });
-    this._widgetsPage = new WidgetsPage({ net: this._net, power: this._power, settings });
+    this._widgetsPage = new WidgetsPage();
     this._notifsPage = new NotificationsPage();
 
     this._buildOverlay();
@@ -110,8 +106,6 @@ export class Sidebar extends Component {
 
     this._widgetsPage.destroy();
     this._notifsPage.destroy();
-    this._net?.destroy();
-    this._power?.destroy();
     this._tabBar.destroy();
 
     if (this._overlay) {
