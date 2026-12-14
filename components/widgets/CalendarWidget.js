@@ -11,7 +11,19 @@ export class CalendarWidget extends BaseWidget {
     constructor(deps) {
         super(deps);
         this._calDate = GLib.DateTime.new_now_local();
+        this._today = this._calDate;
         this.actor = this._build();
+    }
+
+    // Redraw when the day has changed since the last draw. Follow "today" into
+    // a new month, unless the user paged to another month.
+    onSidebarOpen() {
+        const now = GLib.DateTime.new_now_local();
+        if (now.format('%F') === this._today.format('%F')) return;
+        if (this._calDate.format('%Y-%m') === this._today.format('%Y-%m'))
+            this._calDate = now;
+        this._today = now;
+        this._render();
     }
 
     _build() {
@@ -43,7 +55,7 @@ export class CalendarWidget extends BaseWidget {
 
         const year = this._calDate.get_year();
         const month = this._calDate.get_month();
-        const today = GLib.DateTime.new_now_local();
+        const today = this._today;
 
         const header = new St.BoxLayout({
             x_expand: true,
@@ -108,7 +120,6 @@ export class CalendarWidget extends BaseWidget {
             const dayOfWeek = (startOffset + day - 1) % 7;
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
             const isToday =
-                today &&
                 year === today.get_year() &&
                 month === today.get_month() &&
                 day === today.get_day_of_month();
