@@ -12,6 +12,17 @@
 //       }
 //   }
 
+// Disconnect a signal handler. The object may already be destroyed (for
+// example a notification that GNOME removed first). Then disconnect() throws,
+// and there is nothing left to clean up, so that error is ignored on purpose.
+export function disconnectSafely(obj, id) {
+    try {
+        obj.disconnect(id);
+    } catch {
+        // already destroyed: nothing to do
+    }
+}
+
 export class Component {
     constructor() {
         this._signals = []; // [{ obj, id }]
@@ -29,7 +40,7 @@ export class Component {
 
     _disconnectAll() {
         for (const { obj, id } of this._signals)
-            try { obj.disconnect(id); } catch (_) {}
+            disconnectSafely(obj, id);
         this._signals = [];
     }
 

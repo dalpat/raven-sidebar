@@ -1,7 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { Component } from './Component.js';
+import { Component, disconnectSafely } from './Component.js';
 import { NotificationItem } from './NotificationItem.js';
 
 // Live notification list. Connects to MessageTray signals and manages NotificationItem
@@ -25,13 +25,13 @@ export class NotificationList extends Component {
     destroy() {
         // Disconnect per-source signals (not tracked via _connect)
         for (const [source, ids] of this._sourceSignalIds)
-            for (const id of ids) try { source.disconnect(id); } catch (_) {}
+            for (const id of ids) disconnectSafely(source, id);
         this._sourceSignalIds.clear();
 
         // Disconnect per-notification signals and destroy items
         for (const entry of this._entries) {
             for (const id of entry.signalIds)
-                try { entry.notification.disconnect(id); } catch (_) {}
+                disconnectSafely(entry.notification, id);
             entry.item.destroy(); // also unparents item.actor from _list
         }
         this._entries = [];
@@ -109,7 +109,7 @@ export class NotificationList extends Component {
     _unlistenSource(source) {
         const ids = this._sourceSignalIds.get(source);
         if (!ids) return;
-        for (const id of ids) try { source.disconnect(id); } catch (_) {}
+        for (const id of ids) disconnectSafely(source, id);
         this._sourceSignalIds.delete(source);
     }
 
@@ -129,7 +129,7 @@ export class NotificationList extends Component {
         if (idx < 0) return;
         const entry = this._entries[idx];
         for (const id of entry.signalIds)
-            try { notification.disconnect(id); } catch (_) {}
+            disconnectSafely(notification, id);
         this._list.remove_child(entry.item.actor);
         entry.item.destroy();
         this._entries.splice(idx, 1);

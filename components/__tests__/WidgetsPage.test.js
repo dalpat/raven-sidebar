@@ -87,10 +87,6 @@ function makeWidgetClass({ id, isAvailable = true, actor = makeMockActor(), thro
     return { Klass: MockWidget, onSidebarOpen, onSidebarClose, destroy };
 }
 
-function extractActorsFromScroll(scroll) {
-    return scroll._children.filter(c => !c._isError);
-}
-
 beforeEach(() => {
     WIDGETS = [];
 });

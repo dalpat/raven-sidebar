@@ -13,8 +13,8 @@ const DURATION = 250;
 // Manages the overlay, shell container, tab bar, and the two pages.
 // Exposes toggle() / show() / hide().
 //
-// Does NOT extend Component because it has two root chrome actors (_overlay, _shell)
-// rather than a single this.actor. Uses _disconnectAll() from the base for signal cleanup.
+// Unlike other components it has no single this.actor: it owns two chrome
+// actors (_overlay and _shell) and destroys them itself in destroy().
 export class Sidebar extends Component {
     constructor() {
         super();

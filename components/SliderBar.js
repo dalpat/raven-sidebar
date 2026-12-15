@@ -76,8 +76,7 @@ export class SliderBar extends Component {
         // Colours from the system theme: accent for the fill, themed foreground
         // (faint) for the track, themed foreground (opaque) for the thumb.
         const fg   = area.get_theme_node().get_foreground_color();
-        let accent = fg;
-        try { accent = this._accentProbe.get_theme_node().get_background_color(); } catch (_) {}
+        const accent = this._accentProbe.get_theme_node().get_background_color();
 
         // Track background
         cr.setSourceRGBA(...toRGBA(fg, 0.22));

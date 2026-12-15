@@ -1,8 +1,7 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import Pango from 'gi://Pango';
 import { Component } from './Component.js';
-
-const ELLIPSIZE_END = 3; // Pango.EllipsizeMode.END (Pango not imported to avoid crash)
 
 // Stateless single-notification row. Props: { notification }
 // Dismiss button calls notification.destroy(), which signals the parent list.
@@ -47,7 +46,7 @@ export class NotificationItem extends Component {
                 style_class: 'raven-notif-body',
             });
             body.clutter_text.set_line_wrap(true);
-            body.clutter_text.set_ellipsize(ELLIPSIZE_END);
+            body.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
             textBox.add_child(body);
         }
         item.add_child(textBox);
