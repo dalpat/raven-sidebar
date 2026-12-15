@@ -1,15 +1,23 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import { Slider } from 'resource:///org/gnome/shell/ui/slider.js';
 import { BaseWidget } from '../BaseWidget.js';
-import { SliderBar } from '../SliderBar.js';
 
 // Shared card for volume, microphone and brightness: icon, label, percentage
-// and a slider. Subclasses implement refresh() (call _show) and _apply(value).
+// and GNOME Shell's own slider (themed, keyboard, scroll and screen reader
+// support). Subclasses implement refresh() (call _show) and _apply(value).
 export class SliderWidget extends BaseWidget {
     constructor(deps, { icon, label }) {
         super(deps);
-        this._slider = new SliderBar({ onChange: v => this._onSliderChange(v) });
-        this.actor   = this._build(icon, label);
+        this._slider = new Slider(0);
+        this._slider.accessible_name = label;
+        // Our own value updates (from _show) must not be written back to the
+        // system, so they set this flag while they change the slider.
+        this._showing = false;
+        this._slider.connect('notify::value', () => {
+            if (!this._showing) this._onSliderChange(this._slider.value);
+        });
+        this.actor = this._build(icon, label);
     }
 
     onSidebarOpen() {
@@ -19,18 +27,15 @@ export class SliderWidget extends BaseWidget {
     // Read the current level from the system and show it.
     refresh() {}
 
-    destroy() {
-        this._slider.destroy();
-        super.destroy();
-    }
-
     // --- private ---
 
     // Write a level (0–1) to the system. Returns false if there is no device.
     _apply(_value) { return false; }
 
     _show(value) {
-        this._slider.setValue(value);
+        this._showing = true;
+        this._slider.value = value;
+        this._showing = false;
         this._showPercent(value);
     }
 
@@ -61,7 +66,7 @@ export class SliderWidget extends BaseWidget {
         header.add_child(this._percLabel);
 
         section.add_child(header);
-        section.add_child(this._slider.actor);
+        section.add_child(this._slider);
         return section;
     }
 }

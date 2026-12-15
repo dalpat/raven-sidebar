@@ -40,14 +40,6 @@
     background-color: st-transparentize(-st-accent-color, 0.86);
 }
 
-/* Slider (drawn in components/SliderBar.js) */
-.raven-slider-track {
-    height: 22px;
-}
-.raven-slider-accent {
-    background-color: -st-accent-color;
-}
-
 /* Widgets page */
 .raven-widgets-content {
     padding: 16px;
