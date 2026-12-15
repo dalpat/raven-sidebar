@@ -33,13 +33,6 @@ export class CalendarWidget extends BaseWidget {
             style_class: 'raven-calendar-section',
         });
 
-        section.add_child(
-            new St.Label({
-                text: 'CALENDAR',
-                style_class: 'raven-calendar-header-label',
-            }),
-        );
-
         this._grid = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
