@@ -68,7 +68,7 @@ The code is plain ES modules, so there's no build step. `dev.sh` copies the exte
 ./dev.sh
 ```
 
-Tests run with `npm test` (Vitest).
+Tests run with `npm test` (Vitest). Check the code style with `npm run lint` (ESLint).
 
 ## License
 
