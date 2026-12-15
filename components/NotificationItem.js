@@ -24,9 +24,9 @@ export class NotificationItem extends Component {
         // Icon
         const icon = this._notification.gicon
             ? new St.Icon({ gicon: this._notification.gicon, icon_size: 20,
-                            style_class: 'raven-notif-icon' })
+                style_class: 'raven-notif-icon' })
             : new St.Icon({ icon_name: 'dialog-information-symbolic', icon_size: 20,
-                            style_class: 'raven-notif-icon-fallback' });
+                style_class: 'raven-notif-icon-fallback' });
         item.add_child(icon);
 
         // Title + body

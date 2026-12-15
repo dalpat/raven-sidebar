@@ -28,5 +28,5 @@ export default [
         files: ['components/__tests__/**/*.js', 'eslint.config.js', 'vitest.config.js'],
         languageOptions: { globals: { ...globals.node } },
     },
-    { ignores: ['node_modules/'] },
+    { ignores: ['node_modules/', '.gitnexus/'] },
 ];
