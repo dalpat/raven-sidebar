@@ -6,8 +6,11 @@
 
 A right-hand sidebar for GNOME Shell with a clock, media controls, sound and brightness sliders, per-app volume, a calendar, and your notifications. It slides in from the edge and stays out of the way the rest of the time.
 
-![Dark theme](assets/dark.png)
-![Light theme](assets/light.png)
+![Raven Sidebar in the dark theme: clock, media controls, volume, microphone, per-app volume, brightness and calendar](assets/dark.png)
+
+| Light theme | Notifications tab |
+|---|---|
+| ![Raven Sidebar in the light theme](assets/light.png) | ![The Notifications tab with the Do Not Disturb switch](assets/notifications.png) |
 
 ## What's in it
 
@@ -22,6 +25,14 @@ The sidebar has two tabs. The Widgets tab stacks:
 The Notifications tab has a **Do Not Disturb** switch (the same setting as in the clock menu) and mirrors the system tray: dismiss them one at a time or clear the lot.
 
 The colours follow your system theme and accent automatically — light or dark, whatever accent you've chosen — so it always matches the rest of the desktop.
+
+Widgets with nothing to show stay hidden: the media card only appears while a player is running, and per-app volume only while an app plays sound.
+
+### Light on your system
+
+- No polling: the sidebar only reacts to events, and its one timer (the clock) runs only while it is open.
+- Nothing blocks the shell: all talk to other programs is asynchronous.
+- No network access. Album covers are shown only when the player provides a local file.
 
 ## Requirements
 
@@ -47,6 +58,12 @@ gnome-extensions enable raven-sidebar@dalpat.github.io
 ```
 
 Run `./install.sh` again after an update. It replaces the old copy.
+
+To remove it:
+
+```bash
+gnome-extensions uninstall raven-sidebar@dalpat.github.io
+```
 
 ## Using it
 
@@ -74,7 +91,7 @@ gsettings --schemadir ~/.local/share/gnome-shell/extensions/raven-sidebar@dalpat
 
 ## Developing
 
-The code is plain ES modules, so there's no build step. `dev.sh` copies the extension into a nested GNOME Shell and launches it, which lets you test changes without disturbing your real session:
+The code is plain ES modules, so there's no build step. `dev.sh` copies the extension into your extensions folder and starts a nested GNOME Shell in a window, so you can try changes without logging out. The copy is real, so your own session will load it at the next login:
 
 ```bash
 ./dev.sh
