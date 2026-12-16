@@ -1,43 +1,8 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { Component } from './Component.js';
+import { Component, disconnectSafely } from './Component.js';
 import { NotificationItem } from './NotificationItem.js';
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-notif-list {
-    spacing: 4px;
-}
-.raven-notif-list-header {
-    spacing: 8px;
-    margin-bottom: 4px;
-}
-.raven-notif-count-label {
-    font-size: 7.5pt;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-}
-.raven-notif-items {
-    spacing: 4px;
-}
-.raven-notif-empty {
-    font-size: 10pt;
-    padding: 24px 0;
-    text-align: center;
-}
-.raven-clear-btn {
-    font-size: 8pt;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background-color: st-transparentize(-st-accent-color, 0.86);
-    border: none;
-    transition-duration: 120ms;
-}
-.raven-clear-btn:hover {
-    background-color: st-transparentize(-st-accent-color, 0.78);
-}
-`;
 
 // Live notification list. Connects to MessageTray signals and manages NotificationItem
 // instances. Call refresh() to pick up any notifications that arrived while hidden.
@@ -47,6 +12,7 @@ export class NotificationList extends Component {
         this._entries         = []; // [{ notification, item: NotificationItem, signalIds: [] }]
         this._sourceSignalIds = new Map(); // source → [signalId]
         this.actor            = this._build();
+        this._addCleanup(() => this._removeAll());
         this._connectTray();
     }
 
@@ -57,25 +23,21 @@ export class NotificationList extends Component {
                 this._add(notif);
     }
 
-    destroy() {
-        // Disconnect per-source signals (not tracked via _connect)
+    // --- private ---
+
+    // Disconnect per-source and per-notification signals and drop all rows.
+    _removeAll() {
         for (const [source, ids] of this._sourceSignalIds)
-            for (const id of ids) try { source.disconnect(id); } catch (_) {}
+            for (const id of ids) disconnectSafely(source, id);
         this._sourceSignalIds.clear();
 
-        // Disconnect per-notification signals and destroy items
         for (const entry of this._entries) {
             for (const id of entry.signalIds)
-                try { entry.notification.disconnect(id); } catch (_) {}
-            entry.item.destroy(); // also unparents item.actor from _list
+                disconnectSafely(entry.notification, id);
+            entry.item.destroy();
         }
         this._entries = [];
-
-        // super.destroy() disconnects messageTray signals (_connect) and destroys this.actor
-        super.destroy();
     }
-
-    // --- private ---
 
     _build() {
         const box = new St.BoxLayout({
@@ -95,6 +57,7 @@ export class NotificationList extends Component {
 
         this._clearBtn = new St.Button({
             label:       'Clear all',
+            can_focus:   true,
             style_class: 'raven-clear-btn',
             visible:     false,
         });
@@ -121,7 +84,7 @@ export class NotificationList extends Component {
     }
 
     _connectTray() {
-        // _connect() tracks these for auto-disconnect in super.destroy()
+        // _connect() disconnects these on clean-up
         this._connect(Main.messageTray, 'source-added',
             (_tray, source) => this._listenToSource(source));
         this._connect(Main.messageTray, 'source-removed',
@@ -134,8 +97,8 @@ export class NotificationList extends Component {
     _listenToSource(source) {
         if (this._sourceSignalIds.has(source)) return;
         const ids = [
-            source.connect('notification-added',   (_s, n) => this._add(n)),
-            source.connect('notification-removed', (_s, n) => this._remove(n)),
+            source.connect('notification-added',   this._guard((_s, n) => this._add(n))),
+            source.connect('notification-removed', this._guard((_s, n) => this._remove(n))),
         ];
         for (const n of source.notifications) this._add(n);
         this._sourceSignalIds.set(source, ids);
@@ -144,7 +107,7 @@ export class NotificationList extends Component {
     _unlistenSource(source) {
         const ids = this._sourceSignalIds.get(source);
         if (!ids) return;
-        for (const id of ids) try { source.disconnect(id); } catch (_) {}
+        for (const id of ids) disconnectSafely(source, id);
         this._sourceSignalIds.delete(source);
     }
 
@@ -152,7 +115,7 @@ export class NotificationList extends Component {
         if (this._entries.find(e => e.notification === notification)) return;
         const item      = new NotificationItem({ notification });
         const signalIds = [
-            notification.connect('destroy', () => this._remove(notification)),
+            notification.connect('destroy', this._guard(() => this._remove(notification))),
         ];
         this._entries.push({ notification, item, signalIds });
         this._list.add_child(item.actor);
@@ -164,16 +127,19 @@ export class NotificationList extends Component {
         if (idx < 0) return;
         const entry = this._entries[idx];
         for (const id of entry.signalIds)
-            try { notification.disconnect(id); } catch (_) {}
+            disconnectSafely(notification, id);
         this._list.remove_child(entry.item.actor);
         entry.item.destroy();
         this._entries.splice(idx, 1);
         this._updateUI();
     }
 
+    // Like GNOME's own "Clear": resident notifications (ones an app asks to keep) stay.
     _clearAll() {
-        for (const { notification } of [...this._entries])
+        for (const { notification } of [...this._entries]) {
+            if (notification.resident) continue;
             try { notification.destroy(); } catch (_) { this._remove(notification); }
+        }
     }
 
     _updateUI() {

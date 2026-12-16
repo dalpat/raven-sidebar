@@ -1,18 +1,16 @@
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import St from 'gi://St';
+import Gio from 'gi://Gio';
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
-import { StyleManager } from './components/StyleManager.js';
 import { Sidebar } from './components/Sidebar.js';
 
 export default class RavenSidebarExtension extends Extension {
     enable() {
-        this._styles  = new StyleManager();
-        this._styles.load();
-        this._sidebar = new Sidebar({ settings: this.getSettings() });
+        this._sidebar = new Sidebar();
         this._buildButton();
         this._registerKeybinding();
     }
@@ -32,19 +30,22 @@ export default class RavenSidebarExtension extends Extension {
             this._sidebar.destroy();
             this._sidebar = null;
         }
-        if (this._styles) {
-            this._styles.unload();
-            this._styles = null;
-        }
     }
 
     _buildButton() {
         this._button = new PanelMenu.Button(0.0, this.metadata.name, true);
         this._button.add_child(new St.Icon({
-            icon_name:   'preferences-system-notifications-symbolic',
+            gicon:       Gio.icon_new_for_string(`${this.path}/icons/raven-sidebar-symbolic.svg`),
             style_class: 'system-status-icon',
         }));
-        this._buttonSignalId = this._button.connect('button-press-event', () => {
+        // Mouse click, touch tap, or Enter / Space when the button has focus.
+        this._buttonSignalId = this._button.connect('event', (_b, event) => {
+            const type = event.type();
+            const key = type === Clutter.EventType.KEY_PRESS ? event.get_key_symbol() : null;
+            const activate = type === Clutter.EventType.BUTTON_PRESS ||
+                type === Clutter.EventType.TOUCH_BEGIN ||
+                [Clutter.KEY_Return, Clutter.KEY_KP_Enter, Clutter.KEY_space].includes(key);
+            if (!activate) return Clutter.EVENT_PROPAGATE;
             this._sidebar.toggle();
             return Clutter.EVENT_STOP;
         });
@@ -56,7 +57,8 @@ export default class RavenSidebarExtension extends Extension {
             'toggle-raven',
             this.getSettings(),
             Meta.KeyBindingFlags.NONE,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            // POPUP: the shortcut also closes the sidebar while it holds the keyboard.
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP,
             () => this._sidebar.toggle(),
         );
     }

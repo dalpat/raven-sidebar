@@ -3,40 +3,27 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import { BaseWidget } from '../BaseWidget.js';
 
-export const CSS = `
-.raven-clock-box {
-    padding: 20px 24px 8px;
-    spacing: 2px;
-}
-.raven-clock-day {
-    font-size: 11pt;
-    letter-spacing: 1px;
-}
-.raven-clock-date {
-    font-size: 18pt;
-    font-weight: bold;
-}
-.raven-clock-time {
-    font-size: 46pt;
-    font-weight: bold;
-}
-`;
-
 export class ClockWidget extends BaseWidget {
     constructor(deps) {
         super(deps);
         this._timerId = null;
         this.actor = this._build();
+        this._addCleanup(() => this.onSidebarClose());
     }
 
     onSidebarOpen() {
         this._tick();
-        if (!this._timerId) {
-            this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
-                this._tick();
-                return GLib.SOURCE_CONTINUE;
-            });
-        }
+        if (!this._timerId) this._scheduleNextMinute();
+    }
+
+    // Wake up when the next minute starts, so the time is never a minute late.
+    _scheduleNextMinute() {
+        const secs = 60 - GLib.DateTime.new_now_local().get_second();
+        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secs, () => {
+            this._tick();
+            this._scheduleNextMinute();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     onSidebarClose() {
@@ -46,10 +33,6 @@ export class ClockWidget extends BaseWidget {
         }
     }
 
-    destroy() {
-        this.onSidebarClose();
-        super.destroy();
-    }
 
     _build() {
         const box = new St.BoxLayout({

@@ -1,42 +1,18 @@
-import { ClockWidget, CSS as ClockWidgetCSS } from './ClockWidget.js';
-import { NowPlayingWidget, CSS as NowPlayingCSS } from './NowPlayingWidget.js';
-import { QuickTogglesWidget, CSS as QuickTogglesCSS } from './QuickTogglesWidget.js';
-import { VolumeWidget, CSS as VolumeWidgetCSS } from './VolumeWidget.js';
-import { MicWidget, CSS as MicWidgetCSS } from './MicWidget.js';
-import { BrightnessWidget, CSS as BrightnessWidgetCSS } from './BrightnessWidget.js';
-import { PowerWidget, CSS as PowerWidgetCSS } from './PowerWidget.js';
-import { BatteryHealthWidget, CSS as BatteryHealthCSS } from './BatteryHealthWidget.js';
-import { CalendarWidget, CSS as CalendarWidgetCSS } from './CalendarWidget.js';
-import { HabitTrackerWidget, CSS as HabitTrackerCSS } from './HabitTrackerWidget.js';
-import { IPWidget, CSS as IPWidgetCSS } from './IPWidget.js';
+import { ClockWidget } from './ClockWidget.js';
+import { MediaWidget } from './MediaWidget.js';
+import { VolumeWidget, MicWidget } from './AudioWidgets.js';
+import { AppVolumeWidget } from './AppVolumeWidget.js';
+import { BrightnessWidget } from './BrightnessWidget.js';
+import { CalendarWidget } from './CalendarWidget.js';
 
 // Render order. A widget may expose `static get section()` to start a labelled
-// group before it (see WidgetsPage). Glass layout:
-// clock → now playing → quick toggles → audio & display → power → calendar → habits → network.
+// group before it (see WidgetsPage).
 export const WIDGETS = [
     ClockWidget,
-    NowPlayingWidget,
-    QuickTogglesWidget,
+    MediaWidget,
     VolumeWidget,
     MicWidget,
+    AppVolumeWidget,
     BrightnessWidget,
-    PowerWidget,
-    BatteryHealthWidget,
     CalendarWidget,
-    HabitTrackerWidget,
-    IPWidget,
 ];
-
-export const WIDGET_CSS = [
-    ClockWidgetCSS,
-    NowPlayingCSS,
-    QuickTogglesCSS,
-    VolumeWidgetCSS,
-    MicWidgetCSS,
-    BrightnessWidgetCSS,
-    PowerWidgetCSS,
-    BatteryHealthCSS,
-    CalendarWidgetCSS,
-    HabitTrackerCSS,
-    IPWidgetCSS,
-].join('\n');

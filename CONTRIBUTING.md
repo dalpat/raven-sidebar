@@ -33,8 +33,6 @@ git checkout -b feature/your-feature-name
 - Initialize labels with real text at build time
 - Never use silent try/catch - render visible errors in UI
 
-See [CLAUDE.md](CLAUDE.md) for detailed development notes.
-
 ## Pull Request Process
 
 1. Fork the repository

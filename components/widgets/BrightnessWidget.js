@@ -1,128 +1,52 @@
-import St from 'gi://St';
-import Clutter from 'gi://Clutter';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import { BaseWidget } from '../BaseWidget.js';
-import { SliderBar } from '../SliderBar.js';
+import { SliderWidget } from './SliderWidget.js';
 
-export const CSS = `
-.raven-brightness-section {
-    background-color: st-transparentize(-st-accent-color, 0.93);
-    border-radius: 12px;
-    padding: 14px 16px;
-    spacing: 10px;
-}
-.raven-brightness-header {
-    spacing: 10px;
-}
-.raven-brightness-label {
-    font-size: 10pt;
-}
-.raven-brightness-perc {
-    font-size: 9pt;
-}
-`;
-
-export class BrightnessWidget extends BaseWidget {
-    static isAvailable(deps) {
+// Screen brightness. Main.brightnessManager needs GNOME 49 or newer. Its
+// globalScale is null when no monitor has a backlight, and GNOME can replace
+// it when monitors change (it then emits 'changed'), so we follow that.
+export class BrightnessWidget extends SliderWidget {
+    static isAvailable(_deps) {
         return !!Main.brightnessManager;
     }
 
     constructor(deps) {
-        super(deps);
-        this._slider = new SliderBar({ onChange: v => this._onSliderChange(v) });
-        this.actor   = this._build();
-        this._initBrightness();
-    }
-
-    onSidebarOpen() {
-        this.refresh();
+        super(deps, { icon: 'display-brightness-symbolic', label: 'Brightness' });
+        this._scale = null;
+        this._scaleId = 0;
+        this._connect(Main.brightnessManager, 'changed', () => this._watchScale());
+        this._addCleanup(() => this._unwatchScale());
+        this._watchScale();
     }
 
     refresh() {
-        if (!Main.brightnessManager) {
-            this._percLabel.text = 'N/A';
-            return;
-        }
-
         const scale = Main.brightnessManager.globalScale;
-        if (scale === undefined || scale === null) {
-            this._percLabel.text = 'N/A';
-            return;
-        }
-
-        const val = scale.value !== undefined ? scale.value : scale;
-        this._slider.setValue(val);
-        this._percLabel.text = `${Math.round(val * 100)}%`;
+        if (scale) this._row.setLevel(scale.value);
+        else this._row.setStatus('N/A');
     }
 
-    destroy() {
-        this._slider.destroy();
-        super.destroy();
-    }
+    // --- private ---
 
-    _build() {
-        const section = new St.BoxLayout({
-            orientation: Clutter.Orientation.VERTICAL,
-            x_expand:    true,
-            style_class: 'raven-brightness-section',
-        });
-
-        const header = new St.BoxLayout({ style_class: 'raven-brightness-header' });
-        header.add_child(new St.Icon({
-            icon_name:   'display-brightness-symbolic',
-            icon_size:   16,
-            style_class: 'raven-brightness-icon',
-        }));
-        header.add_child(new St.Label({
-            text:        'Brightness',
-            x_expand:    true,
-            style_class: 'raven-brightness-label',
-        }));
-        this._percLabel = new St.Label({
-            text:        '—',
-            style_class: 'raven-brightness-perc',
-        });
-        header.add_child(this._percLabel);
-
-        section.add_child(header);
-        section.add_child(this._slider.actor);
-        return section;
-    }
-
-    _initBrightness() {
-        if (!Main.brightnessManager) {
-            this._percLabel.text = 'N/A';
-            return;
-        }
-
+    _watchScale() {
         const scale = Main.brightnessManager.globalScale;
-        if (scale !== undefined && scale !== null) {
-            if (scale.connect) {
-                this._connect(scale, 'notify::value', () => {
-                    this.refresh();
-                });
-            }
-            this.refresh();
-        } else {
-            this._percLabel.text = 'N/A';
+        if (scale !== this._scale) {
+            this._unwatchScale();
+            this._scale = scale;
+            if (scale)
+                this._scaleId = scale.connect('notify::value', this._guard(() => this.refresh()));
         }
+        this.refresh();
     }
 
-    _onSliderChange(val) {
-        if (!Main.brightnessManager) {
-            return;
-        }
+    _unwatchScale() {
+        if (this._scaleId) this._scale.disconnect(this._scaleId);
+        this._scaleId = 0;
+        this._scale = null;
+    }
 
+    _apply(value) {
         const scale = Main.brightnessManager.globalScale;
-        if (scale === undefined || scale === null) {
-            return;
-        }
-
-        if (scale.value !== undefined) {
-            scale.value = val;
-        } else {
-            Main.brightnessManager.globalScale = val;
-        }
-        this._percLabel.text = `${Math.round(val * 100)}%`;
+        if (!scale) return false;
+        scale.value = value;
+        return true;
     }
 }

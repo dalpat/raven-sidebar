@@ -1,26 +1,277 @@
 /*
- * Raven Sidebar — stylesheet.css
+ * Raven Sidebar styles. GNOME Shell loads this file when the extension is
+ * enabled and keeps it across theme changes.
  *
- * Styles have moved into their component files (Vue SFC philosophy).
- * Each component exports a CSS string constant that StyleManager assembles
- * and loads at runtime via St.Theme.load_stylesheet().
- *
- * Component → CSS location:
- *   Sidebar shell        components/Sidebar.js            (.raven-sidebar)
- *   Theme bar            components/ThemeBar.js           (.raven-themebar / .raven-theme-btn*)
- *   Light overrides      components/ThemeManager.js       (.raven-light .raven-*)
- *   Tab bar              components/TabBar.js              (.raven-tabbar / .raven-tab*)
- *   Slider               components/SliderBar.js           (.raven-slider-track)
- *   Clock                components/ClockWidget.js         (.raven-clock-*)
- *   Calendar             components/CalendarWidget.js      (.raven-calendar* / .raven-cal-*)
- *   Volume section       components/VolumeSection.js       (.raven-volume-*)
- *   Mic section          components/MicSection.js          (.raven-mic-*)
- *   Brightness section   components/BrightnessSection.js   (.raven-brightness-*)
- *   Widgets page         components/WidgetsPage.js         (.raven-widgets-content / .raven-error-label)
- *   Notifications page   components/NotificationsPage.js   (.raven-notifs-content)
- *   Notification item    components/NotificationItem.js    (.raven-notif-* / .raven-dismiss-*)
- *   Notification list    components/NotificationList.js    (.raven-notif-list* / .raven-clear-btn)
- *
- * This file is intentionally empty — it exists only because GNOME Shell
- * requires stylesheet.css to be present in the extension directory.
+ * Colours come from the system: text inherits the themed foreground and tints
+ * use -st-accent-color.
  */
+
+/* Sidebar shell */
+.raven-sidebar {
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+}
+
+/* Tab bar */
+.raven-tabbar {
+    padding: 10px 12px 8px;
+    spacing: 4px;
+    border-bottom: 1px solid st-transparentize(-st-accent-color, 0.88);
+}
+
+.raven-tab {
+    padding: 7px 0;
+    border-radius: 8px;
+    font-size: 10pt;
+    font-weight: 500;
+    background-color: transparent;
+    border: none;
+    transition-duration: 120ms;
+}
+
+.raven-tab:hover {
+    background-color: st-transparentize(-st-accent-color, 0.9);
+}
+
+.raven-tab-active {
+    color: -st-accent-color;
+    background-color: st-transparentize(-st-accent-color, 0.86);
+}
+
+/* Widgets page */
+.raven-widgets-content {
+    padding: 16px;
+    spacing: 12px;
+}
+.raven-section-label {
+    font-size: 7.5pt;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-top: 2px;
+}
+.raven-error-label {
+    background-color: st-transparentize(-st-accent-color, 0.9);
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 9pt;
+}
+
+/* Clock */
+.raven-clock-box {
+    padding: 20px 24px 8px;
+    spacing: 2px;
+}
+.raven-clock-day {
+    font-size: 11pt;
+    letter-spacing: 1px;
+}
+.raven-clock-date {
+    font-size: 18pt;
+    font-weight: bold;
+}
+.raven-clock-time {
+    font-size: 46pt;
+    font-weight: bold;
+}
+
+/* Slider card: volume, microphone, brightness */
+.raven-slider-section {
+    background-color: st-transparentize(-st-accent-color, 0.93);
+    border-radius: 12px;
+    padding: 14px 16px;
+    spacing: 10px;
+}
+.raven-slider-header {
+    spacing: 10px;
+}
+.raven-slider-label {
+    font-size: 10pt;
+}
+.raven-slider-perc {
+    font-size: 9pt;
+}
+.raven-level-row {
+    spacing: 10px;
+}
+
+/* Media */
+.raven-media-card {
+    background-color: st-transparentize(-st-accent-color, 0.93);
+    border-radius: 12px;
+    padding: 14px 16px;
+    spacing: 8px;
+}
+.raven-media-top {
+    spacing: 12px;
+}
+.raven-media-cover {
+    border-radius: 8px;
+}
+.raven-media-title {
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+.raven-media-artist {
+    font-size: 9pt;
+}
+.raven-media-controls {
+    spacing: 16px;
+}
+.raven-media-button {
+    padding: 6px;
+    border-radius: 99px;
+}
+.raven-media-button:hover {
+    background-color: st-transparentize(-st-accent-color, 0.86);
+}
+.raven-media-button:insensitive {
+    opacity: 0.4;
+}
+
+/* Calendar */
+.raven-calendar-section {
+    spacing: 8px;
+}
+.raven-cal-header-row {
+    spacing: 4px;
+    padding-bottom: 6px;
+}
+.raven-cal-month-label {
+    font-size: 10.5pt;
+    font-weight: bold;
+    text-align: center;
+}
+.raven-cal-weekday-label {
+    font-size: 8pt;
+    text-align: center;
+    padding-bottom: 4px;
+}
+.raven-cal-weekday-weekend {
+    color: -st-accent-color;
+}
+.raven-calendar {
+    background-color: st-transparentize(-st-accent-color, 0.93);
+    border-radius: 12px;
+    padding: 6px 4px;
+    border: 1px solid st-transparentize(-st-accent-color, 0.88);
+}
+.raven-cal-nav {
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 14pt;
+    background-color: transparent;
+    border: none;
+}
+.raven-cal-nav:hover {
+    background-color: st-transparentize(-st-accent-color, 0.88);
+}
+
+/* Day cells (plain text, not buttons) */
+.raven-cal-day {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 7px;
+    font-size: 9pt;
+}
+.raven-cal-weekend {
+    color: -st-accent-color;
+}
+.raven-cal-today {
+    background-color: st-transparentize(-st-accent-color, 0.72);
+    border: 1px solid st-transparentize(-st-accent-color, 0.4);
+    color: -st-accent-color;
+    font-weight: bold;
+}
+
+/* Notifications page */
+.raven-notifs-content {
+    padding: 16px;
+    spacing: 8px;
+}
+
+/* Do Not Disturb switch */
+.raven-dnd-row {
+    border-radius: 10px;
+    padding: 8px 12px;
+    background-color: st-transparentize(-st-accent-color, 0.93);
+}
+.raven-dnd-row:hover {
+    background-color: st-transparentize(-st-accent-color, 0.88);
+}
+.raven-dnd-label {
+    font-size: 10pt;
+}
+
+/* Notification row */
+.raven-notif-item {
+    background-color: st-transparentize(-st-accent-color, 0.93);
+    border-radius: 10px;
+    padding: 12px 14px;
+    spacing: 12px;
+}
+.raven-notif-text-box {
+    spacing: 3px;
+}
+.raven-notif-title {
+    font-size: 10pt;
+    font-weight: 600;
+}
+.raven-notif-body {
+    font-size: 9pt;
+    line-height: 1.4;
+}
+.raven-dismiss-btn {
+    padding: 4px 6px;
+    border-radius: 6px;
+    background-color: transparent;
+    border: none;
+    transition-duration: 120ms;
+}
+.raven-dismiss-btn:hover {
+    background-color: st-transparentize(-st-accent-color, 0.88);
+}
+
+/* Notification list */
+.raven-notif-list {
+    spacing: 4px;
+}
+.raven-notif-list-header {
+    spacing: 8px;
+    margin-bottom: 4px;
+}
+.raven-notif-count-label {
+    font-size: 7.5pt;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+.raven-notif-items {
+    spacing: 4px;
+}
+.raven-notif-empty {
+    font-size: 10pt;
+    padding: 24px 0;
+    text-align: center;
+}
+.raven-clear-btn {
+    font-size: 8pt;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: st-transparentize(-st-accent-color, 0.86);
+    border: none;
+    transition-duration: 120ms;
+}
+.raven-clear-btn:hover {
+    background-color: st-transparentize(-st-accent-color, 0.78);
+}
+
+/* Keyboard focus ring for our own buttons (GNOME styles its slider and switch) */
+.raven-tab:focus,
+.raven-cal-nav:focus,
+.raven-media-button:focus,
+.raven-dnd-row:focus,
+.raven-dismiss-btn:focus,
+.raven-clear-btn:focus {
+    box-shadow: inset 0 0 0 2px -st-accent-color;
+}

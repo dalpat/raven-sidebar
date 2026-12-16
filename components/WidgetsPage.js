@@ -1,35 +1,15 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
-import Gvc from 'gi://Gvc';
+import GObject from 'gi://GObject';
+import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
 import { Component } from './Component.js';
 import { WIDGETS } from './widgets/index.js';
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-widgets-content {
-    padding: 16px;
-    spacing: 12px;
-}
-.raven-section-label {
-    font-size: 7.5pt;
-    font-weight: bold;
-    letter-spacing: 1.5px;
-    margin-top: 2px;
-}
-.raven-error-label {
-    background-color: st-transparentize(-st-accent-color, 0.9);
-    border-radius: 6px;
-    padding: 8px;
-    font-size: 9pt;
-}
-`;
-
 export class WidgetsPage extends Component {
-    constructor({ net, power, settings } = {}) {
+    constructor() {
         super();
-        this._net   = net ?? null;
-        this._mixer = this._createMixer();
-        const deps  = { mixer: this._mixer, net: this._net, power: power ?? null, settings: settings ?? null };
+        // GNOME Shell's own mixer. It is shared, so never close it here.
+        const deps = { mixer: getMixerControl() };
 
         this._widgets = [];
         this._errorActors = [];
@@ -44,6 +24,7 @@ export class WidgetsPage extends Component {
                 continue;
             }
             if (!widget.actor) {
+                widget.destroy();
                 this._buildErrors[tag] = new Error('widget.actor is null');
                 this._errorActors.push(this._errorLabel(tag));
                 continue;
@@ -72,28 +53,19 @@ export class WidgetsPage extends Component {
         for (const widget of this._widgets) {
             widget.destroy();
         }
-        this._teardownMixer();
         super.destroy();
     }
 
     // --- private ---
 
-    _createMixer() {
-        const mixer = new Gvc.MixerControl({ name: 'Raven Sidebar' });
-        mixer.open();
-        return mixer;
-    }
-
-    _teardownMixer() {
-        if (!this._mixer) return;
-        this._mixer.close();
-        this._mixer = null;
-    }
-
+    // Build one widget. If it throws half-way, destroy every component it had
+    // already made, so none of their signals stay connected.
     _safeBuild(tag, fn) {
+        const created = [];
         try {
-            return fn();
+            return Component.collect(created, fn);
         } catch (e) {
+            for (const component of created.reverse()) component.destroy();
             this._buildErrors[tag] = e;
             console.error(`[Raven] ${tag}:`, e);
             return null;
@@ -125,7 +97,13 @@ export class WidgetsPage extends Component {
         });
 
         for (const widget of this._widgets) {
-            if (widget.__section) content.add_child(this._sectionLabel(widget.__section));
+            if (widget.__section) {
+                // A widget may hide itself (nothing to show); its heading follows.
+                const label = this._sectionLabel(widget.__section);
+                widget.actor.bind_property('visible', label, 'visible',
+                    GObject.BindingFlags.SYNC_CREATE);
+                content.add_child(label);
+            }
             content.add_child(widget.actor);
         }
         for (const errorActor of this._errorActors) {

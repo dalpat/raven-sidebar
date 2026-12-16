@@ -2,11 +2,7 @@
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
 // ── Mock GNOME imports ──────────────────────────────────────────────────────
-const { mockSt, mockClutter, MockMixerControl } = vi.hoisted(() => {
-    function MockMixerControl() {
-        this.open = vi.fn();
-        this.close = vi.fn();
-    }
+const { mockSt, mockClutter } = vi.hoisted(() => {
     function MockLabel(opts) {
         Object.assign(this, opts);
         this.destroy = vi.fn();
@@ -34,14 +30,14 @@ const { mockSt, mockClutter, MockMixerControl } = vi.hoisted(() => {
         mockClutter: {
             Orientation: { VERTICAL: 1 },
         },
-        MockMixerControl,
     };
 });
 
 vi.mock('gi://St', () => ({ default: mockSt }));
 vi.mock('gi://Clutter', () => ({ default: mockClutter }));
-vi.mock('gi://Gvc', () => ({
-    default: { MixerControl: MockMixerControl },
+vi.mock('gi://GObject', () => ({ default: { BindingFlags: { SYNC_CREATE: 2 } } }));
+vi.mock('resource:///org/gnome/shell/ui/status/volume.js', () => ({
+    getMixerControl: () => ({}),
 }));
 
 // ── Mock widget registry ────────────────────────────────────────────────────
@@ -49,7 +45,6 @@ let WIDGETS = [];
 
 vi.mock('../widgets/index.js', () => ({
     get WIDGETS() { return WIDGETS; },
-    WIDGET_CSS: '',
 }));
 
 // ── Import after mocks ──────────────────────────────────────────────────────
@@ -58,7 +53,7 @@ const { BaseWidget } = await import('../BaseWidget.js');
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 function makeMockActor() {
-    return { destroy: vi.fn() };
+    return { destroy: vi.fn(), bind_property: vi.fn() };
 }
 
 function makeWidgetClass({ id, isAvailable = true, actor = makeMockActor(), throwInConstructor = false } = {}) {
@@ -91,10 +86,6 @@ function makeWidgetClass({ id, isAvailable = true, actor = makeMockActor(), thro
     }
 
     return { Klass: MockWidget, onSidebarOpen, onSidebarClose, destroy };
-}
-
-function extractActorsFromScroll(scroll) {
-    return scroll._children.filter(c => !c._isError);
 }
 
 beforeEach(() => {
@@ -225,6 +216,24 @@ describe('WidgetsPage', () => {
         });
     });
 
+    describe('clean-up after a failed build', () => {
+        test('signals connected before a constructor throws are disconnected', () => {
+            const obj = { connect: vi.fn(() => 5), disconnect: vi.fn() };
+            class HalfBuilt extends BaseWidget {
+                constructor(deps) {
+                    super(deps);
+                    this._connect(obj, 'changed', () => {});
+                    throw new Error('half way');
+                }
+            }
+            WIDGETS.push(HalfBuilt);
+            const page = new WidgetsPage();
+
+            expect(page._widgets).toHaveLength(0);
+            expect(obj.disconnect).toHaveBeenCalledWith(5);
+        });
+    });
+
     describe('null-actor validation', () => {
         test('renders an error label when a widget has a null actor', () => {
             const good = makeWidgetClass({ id: 'good' });
@@ -264,6 +273,22 @@ describe('WidgetsPage', () => {
             expect(page._widgets[0]).toBeInstanceOf(w1.Klass);
             expect(page._widgets[1]).toBeInstanceOf(w2.Klass);
             expect(page._widgets[2]).toBeInstanceOf(w3.Klass);
+        });
+    });
+
+    describe('section labels', () => {
+        test('a section label follows the visibility of its widget', () => {
+            const actor = makeMockActor();
+            const w = makeWidgetClass({ id: 'withSection', actor });
+            Object.defineProperty(w.Klass, 'section', { get: () => 'Media' });
+
+            WIDGETS.push(w.Klass);
+            const page = new WidgetsPage();
+
+            const content = page.actor._children[0];
+            const label = content._children[0];
+            expect(label.text).toBe('MEDIA');
+            expect(actor.bind_property).toHaveBeenCalledWith('visible', label, 'visible', 2);
         });
     });
 

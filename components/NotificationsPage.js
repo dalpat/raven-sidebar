@@ -2,19 +2,13 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import { Component } from './Component.js';
 import { NotificationList } from './NotificationList.js';
+import { DndSwitch } from './DndSwitch.js';
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-export const CSS = `
-.raven-notifs-content {
-    padding: 16px;
-    spacing: 8px;
-}
-`;
-
-// Notifications tab: scroll view wrapping a live NotificationList.
+// Notifications tab: the Do Not Disturb switch above a live NotificationList.
 export class NotificationsPage extends Component {
     constructor() {
         super();
+        this._dnd = new DndSwitch();
         this._list = new NotificationList();
         this.actor = this._build();
     }
@@ -25,6 +19,7 @@ export class NotificationsPage extends Component {
     }
 
     destroy() {
+        this._dnd.destroy();
         this._list.destroy();
         super.destroy();
     }
@@ -45,6 +40,7 @@ export class NotificationsPage extends Component {
             x_expand:    true,
             style_class: 'raven-notifs-content',
         });
+        content.add_child(this._dnd.actor);
         content.add_child(this._list.actor);
         scroll.add_child(content);
         return scroll;
