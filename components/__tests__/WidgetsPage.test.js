@@ -35,6 +35,7 @@ const { mockSt, mockClutter } = vi.hoisted(() => {
 
 vi.mock('gi://St', () => ({ default: mockSt }));
 vi.mock('gi://Clutter', () => ({ default: mockClutter }));
+vi.mock('gi://GObject', () => ({ default: { BindingFlags: { SYNC_CREATE: 2 } } }));
 vi.mock('resource:///org/gnome/shell/ui/status/volume.js', () => ({
     getMixerControl: () => ({}),
 }));
@@ -52,7 +53,7 @@ const { BaseWidget } = await import('../BaseWidget.js');
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 function makeMockActor() {
-    return { destroy: vi.fn() };
+    return { destroy: vi.fn(), bind_property: vi.fn() };
 }
 
 function makeWidgetClass({ id, isAvailable = true, actor = makeMockActor(), throwInConstructor = false } = {}) {
@@ -254,6 +255,22 @@ describe('WidgetsPage', () => {
             expect(page._widgets[0]).toBeInstanceOf(w1.Klass);
             expect(page._widgets[1]).toBeInstanceOf(w2.Klass);
             expect(page._widgets[2]).toBeInstanceOf(w3.Klass);
+        });
+    });
+
+    describe('section labels', () => {
+        test('a section label follows the visibility of its widget', () => {
+            const actor = makeMockActor();
+            const w = makeWidgetClass({ id: 'withSection', actor });
+            Object.defineProperty(w.Klass, 'section', { get: () => 'Media' });
+
+            WIDGETS.push(w.Klass);
+            const page = new WidgetsPage();
+
+            const content = page.actor._children[0];
+            const label = content._children[0];
+            expect(label.text).toBe('MEDIA');
+            expect(actor.bind_property).toHaveBeenCalledWith('visible', label, 'visible', 2);
         });
     });
 

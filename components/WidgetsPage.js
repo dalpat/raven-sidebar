@@ -1,5 +1,6 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
 import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
 import { Component } from './Component.js';
 import { WIDGETS } from './widgets/index.js';
@@ -91,7 +92,13 @@ export class WidgetsPage extends Component {
         });
 
         for (const widget of this._widgets) {
-            if (widget.__section) content.add_child(this._sectionLabel(widget.__section));
+            if (widget.__section) {
+                // A widget may hide itself (nothing to show); its heading follows.
+                const label = this._sectionLabel(widget.__section);
+                widget.actor.bind_property('visible', label, 'visible',
+                    GObject.BindingFlags.SYNC_CREATE);
+                content.add_child(label);
+            }
             content.add_child(widget.actor);
         }
         for (const errorActor of this._errorActors) {
