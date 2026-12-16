@@ -17,8 +17,8 @@ export class BrightnessWidget extends SliderWidget {
 
     refresh() {
         const scale = Main.brightnessManager.globalScale;
-        if (scale) this._show(scale.value);
-        else this._percLabel.text = 'N/A';
+        if (scale) this._row.setLevel(scale.value);
+        else this._row.setStatus('N/A');
     }
 
     // --- private ---
