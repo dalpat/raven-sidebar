@@ -217,6 +217,19 @@
     spacing: 8px;
 }
 
+/* Do Not Disturb switch */
+.raven-dnd-row {
+    border-radius: 10px;
+    padding: 8px 12px;
+    background-color: st-transparentize(-st-accent-color, 0.93);
+}
+.raven-dnd-row:hover {
+    background-color: st-transparentize(-st-accent-color, 0.88);
+}
+.raven-dnd-label {
+    font-size: 10pt;
+}
+
 /* Notification row */
 .raven-notif-item {
     background-color: st-transparentize(-st-accent-color, 0.93);
