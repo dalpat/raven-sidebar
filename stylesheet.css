@@ -96,6 +96,40 @@
     spacing: 10px;
 }
 
+/* Media */
+.raven-media-card {
+    background-color: st-transparentize(-st-accent-color, 0.93);
+    border-radius: 12px;
+    padding: 14px 16px;
+    spacing: 8px;
+}
+.raven-media-top {
+    spacing: 12px;
+}
+.raven-media-cover {
+    border-radius: 8px;
+}
+.raven-media-title {
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+.raven-media-artist {
+    font-size: 9pt;
+}
+.raven-media-controls {
+    spacing: 16px;
+}
+.raven-media-button {
+    padding: 6px;
+    border-radius: 99px;
+}
+.raven-media-button:hover {
+    background-color: st-transparentize(-st-accent-color, 0.86);
+}
+.raven-media-button:insensitive {
+    opacity: 0.4;
+}
+
 /* Calendar */
 .raven-calendar-section {
     spacing: 8px;
