@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- A screen with a sidebar panel on the right; the cut lines are its widgets.
+       Symbolic icon: one colour, GNOME recolours it to match the panel text. -->
+  <path fill="#2e3436" fill-rule="evenodd" d="
+    M3 1.5h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z
+    M3 3a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h5.5V3z
+    M10 5h3v1h-3z
+    M10 7.5h3v1h-3z
+    M10 10h3v1h-3z"/>
+</svg>
