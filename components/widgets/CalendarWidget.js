@@ -55,11 +55,7 @@ export class CalendarWidget extends BaseWidget {
             style_class: 'raven-cal-header-row',
         });
 
-        const prev = new St.Button({ label: '‹', style_class: 'raven-cal-nav' });
-        prev.connect('clicked', () => {
-            this._calDate = this._calDate.add_months(-1);
-            this._render();
-        });
+        const prev = this._navButton('‹', 'Previous month', -1);
 
         const monthLabel = new St.Label({
             text: `${this._calDate.format('%B')} ${year}`,
@@ -67,11 +63,7 @@ export class CalendarWidget extends BaseWidget {
             style_class: 'raven-cal-month-label',
         });
 
-        const next = new St.Button({ label: '›', style_class: 'raven-cal-nav' });
-        next.connect('clicked', () => {
-            this._calDate = this._calDate.add_months(1);
-            this._render();
-        });
+        const next = this._navButton('›', 'Next month', 1);
 
         header.add_child(prev);
         header.add_child(monthLabel);
@@ -94,15 +86,17 @@ export class CalendarWidget extends BaseWidget {
         const startOffset = new Date(year, month - 1, 1).getDay();
         const daysInMonth = new Date(year, month, 0).getDate();
 
-        const makeBlank = () =>
-            new St.Button({
-                label: '',
-                x_expand: true,
-                reactive: false,
-                can_focus: false,
-                style_class: 'raven-cal-day',
-                opacity: 0,
-            });
+        // Days are plain text: clicking a day does nothing, so it takes no focus.
+        const cell = (text, styleClass) => new St.Bin({
+            x_expand: true,
+            style_class: styleClass,
+            child: new St.Label({
+                text,
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            }),
+        });
+        const makeBlank = () => cell('', 'raven-cal-day');
 
         let col = startOffset;
         let row = new St.BoxLayout({ x_expand: true });
@@ -121,13 +115,7 @@ export class CalendarWidget extends BaseWidget {
             if (isToday) cls += ' raven-cal-today';
             else if (isWeekend) cls += ' raven-cal-weekend';
 
-            row.add_child(
-                new St.Button({
-                    label: String(day),
-                    x_expand: true,
-                    style_class: cls,
-                }),
-            );
+            row.add_child(cell(String(day), cls));
 
             if (++col === 7) {
                 this._grid.add_child(row);
@@ -143,5 +131,24 @@ export class CalendarWidget extends BaseWidget {
             }
             this._grid.add_child(row);
         }
+    }
+
+    // ‹ or › button. After the month redraws, the new button keeps the focus.
+    _navButton(label, accessibleName, months) {
+        const button = new St.Button({
+            label,
+            can_focus: true,
+            accessible_name: accessibleName,
+            style_class: 'raven-cal-nav',
+        });
+        button.connect('clicked', () => {
+            const hadFocus = button.has_key_focus();
+            this._calDate = this._calDate.add_months(months);
+            this._render();
+            if (hadFocus) (months < 0 ? this._prevButton : this._nextButton).grab_key_focus();
+        });
+        if (months < 0) this._prevButton = button;
+        else this._nextButton = button;
+        return button;
     }
 }

@@ -168,47 +168,21 @@
     background-color: st-transparentize(-st-accent-color, 0.88);
 }
 
-/* Cover all pseudo-states so GNOME Shell's default button theme cannot bleed through */
-.raven-cal-day,
-.raven-cal-day:focus,
-.raven-cal-day:active,
-.raven-cal-day:checked,
-.raven-cal-day:insensitive {
+/* Day cells (plain text, not buttons) */
+.raven-cal-day {
     min-width: 32px;
     min-height: 32px;
     border-radius: 7px;
     font-size: 9pt;
-    background-color: transparent;
-    border: none;
 }
-.raven-cal-day:hover {
-    background-color: st-transparentize(-st-accent-color, 0.88);
-}
-
-/* Saturday / Sunday — accent tint */
-.raven-cal-weekend,
-.raven-cal-weekend:focus,
-.raven-cal-weekend:active,
-.raven-cal-weekend:checked,
-.raven-cal-weekend:insensitive {
+.raven-cal-weekend {
     color: -st-accent-color;
 }
-.raven-cal-weekend:hover {
-    background-color: st-transparentize(-st-accent-color, 0.86);
-}
-
-/* Today */
-.raven-cal-today,
-.raven-cal-today:focus,
-.raven-cal-today:active,
-.raven-cal-today:checked {
+.raven-cal-today {
     background-color: st-transparentize(-st-accent-color, 0.72);
     border: 1px solid st-transparentize(-st-accent-color, 0.4);
     color: -st-accent-color;
     font-weight: bold;
-}
-.raven-cal-today:hover {
-    background-color: st-transparentize(-st-accent-color, 0.6);
 }
 
 /* Notifications page */
@@ -290,4 +264,14 @@
 }
 .raven-clear-btn:hover {
     background-color: st-transparentize(-st-accent-color, 0.78);
+}
+
+/* Keyboard focus ring for our own buttons (GNOME styles its slider and switch) */
+.raven-tab:focus,
+.raven-cal-nav:focus,
+.raven-media-button:focus,
+.raven-dnd-row:focus,
+.raven-dismiss-btn:focus,
+.raven-clear-btn:focus {
+    box-shadow: inset 0 0 0 2px -st-accent-color;
 }

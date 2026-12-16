@@ -24,11 +24,13 @@ export class TabBar extends Component {
         this._btnWidgets = new St.Button({
             label:       'Widgets',
             x_expand:    true,
+            can_focus:   true,
             style_class: 'raven-tab raven-tab-active',
         });
         this._btnNotifs = new St.Button({
             label:       'Notifications',
             x_expand:    true,
+            can_focus:   true,
             style_class: 'raven-tab',
         });
 

@@ -57,6 +57,7 @@ export class NotificationList extends Component {
 
         this._clearBtn = new St.Button({
             label:       'Clear all',
+            can_focus:   true,
             style_class: 'raven-clear-btn',
             visible:     false,
         });

@@ -55,6 +55,8 @@ export class NotificationItem extends Component {
         // that NotificationList listens to for removal
         const dismiss = new St.Button({
             style_class: 'raven-dismiss-btn',
+            can_focus: true,
+            accessible_name: 'Dismiss notification',
             child: new St.Icon({
                 icon_name:   'window-close-symbolic',
                 icon_size:   14,
