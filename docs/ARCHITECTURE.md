@@ -5,7 +5,8 @@
 ```
 extension.js              panel button + Super+\ shortcut; creates the Sidebar
 components/
-  Sidebar.js              the sliding panel: TabBar + WidgetsPage + NotificationsPage
+  Sidebar.js              the sliding panel: TabBar + WidgetsPage + NotificationsPage;
+                          holds the keyboard while open (Tab, arrows, Escape)
   TabBar.js               "Widgets" / "Notifications" tabs
   WidgetsPage.js          builds every widget listed in widgets/index.js
   NotificationsPage.js    DndSwitch above a NotificationList
@@ -23,6 +24,7 @@ components/
     ClockWidget, MediaWidget, AudioWidgets (volume, microphone),
     AppVolumeWidget, BrightnessWidget, CalendarWidget
 stylesheet.css            all styles
+icons/raven-sidebar-symbolic.svg   the panel icon
 ```
 
 ## Rules
@@ -38,7 +40,11 @@ stylesheet.css            all styles
 4. **Widgets draw; services talk to the system.** Put D-Bus or device code in its own
    class (like `MediaPlayers.js`) or use GNOME's objects (the mixer, `brightnessManager`).
 5. **Reuse GNOME's parts** (slider, switch, mixer) instead of drawing your own.
-6. **Styles go in `stylesheet.css`**, class names start with `raven-`, and colours come
+6. **Keyboard first.** Every control that does something can take focus
+   (`can_focus: true` on buttons) and has an `accessible_name` when it shows only an
+   icon. Text that does nothing is a label, not a button. The sidebar holds the keyboard
+   while open, so Tab and the arrow keys reach your widget with no extra code.
+7. **Styles go in `stylesheet.css`**, class names start with `raven-`, and colours come
    from the theme (`-st-accent-color`, the text colour). No fixed colours.
 
 ## Add a widget
@@ -74,5 +80,5 @@ stylesheet.css            all styles
 3. Add its styles to `stylesheet.css`.
 4. Check: `npm run lint`, `npm test`, then try it with `./dev.sh`.
 
-If a widget fails while it is built, the page shows a small error label in its place and
-the other widgets keep working.
+If a widget fails while it is built, the page shows a small error label in its place, the
+parts it had already made are cleaned up, and the other widgets keep working.

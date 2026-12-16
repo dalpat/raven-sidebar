@@ -50,7 +50,17 @@ Run `./install.sh` again after an update. It replaces the old copy.
 
 ## Using it
 
-Click the icon at the top-right of the panel, or press `Super + \`, to slide the sidebar in and out. Clicking anywhere outside it closes it.
+Click the sidebar icon at the top-right of the panel, or press `Super + \`, to slide the sidebar in and out. Clicking anywhere outside it closes it.
+
+It works with the keyboard too:
+
+| Key | What it does |
+|---|---|
+| `Super + \` | Open or close the sidebar |
+| `Tab` / `Shift + Tab`, arrow keys | Move between controls (the list scrolls along) |
+| `Enter` / `Space` | Press the focused button or switch |
+| `Left` / `Right` on a slider | Change the level |
+| `Esc` | Close the sidebar |
 
 ## Settings
 

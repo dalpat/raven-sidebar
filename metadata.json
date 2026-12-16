@@ -1,7 +1,7 @@
 {
   "uuid": "raven-sidebar@dalpat.github.io",
   "name": "Raven Sidebar",
-  "description": "A unified sidebar with calendar, notifications, and quick settings.",
+  "description": "A right-hand sidebar with media controls, sound and brightness sliders, per-app volume, a calendar and your notifications. Works with mouse, touch and keyboard.",
   "shell-version": ["48", "49", "50", "51"],
   "url": "https://github.com/dalpat/raven-sidebar",
   "version": 1,
