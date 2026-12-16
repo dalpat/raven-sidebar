@@ -92,6 +92,9 @@
 .raven-slider-perc {
     font-size: 9pt;
 }
+.raven-level-row {
+    spacing: 10px;
+}
 
 /* Calendar */
 .raven-calendar-section {

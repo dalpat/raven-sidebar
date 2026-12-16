@@ -1,5 +1,6 @@
 import { ClockWidget } from './ClockWidget.js';
 import { VolumeWidget, MicWidget } from './AudioWidgets.js';
+import { AppVolumeWidget } from './AppVolumeWidget.js';
 import { BrightnessWidget } from './BrightnessWidget.js';
 import { CalendarWidget } from './CalendarWidget.js';
 
@@ -9,6 +10,7 @@ export const WIDGETS = [
     ClockWidget,
     VolumeWidget,
     MicWidget,
+    AppVolumeWidget,
     BrightnessWidget,
     CalendarWidget,
 ];
