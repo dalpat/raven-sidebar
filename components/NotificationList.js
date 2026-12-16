@@ -12,6 +12,7 @@ export class NotificationList extends Component {
         this._entries         = []; // [{ notification, item: NotificationItem, signalIds: [] }]
         this._sourceSignalIds = new Map(); // source → [signalId]
         this.actor            = this._build();
+        this._addCleanup(() => this._removeAll());
         this._connectTray();
     }
 
@@ -22,25 +23,21 @@ export class NotificationList extends Component {
                 this._add(notif);
     }
 
-    destroy() {
-        // Disconnect per-source signals (not tracked via _connect)
+    // --- private ---
+
+    // Disconnect per-source and per-notification signals and drop all rows.
+    _removeAll() {
         for (const [source, ids] of this._sourceSignalIds)
             for (const id of ids) disconnectSafely(source, id);
         this._sourceSignalIds.clear();
 
-        // Disconnect per-notification signals and destroy items
         for (const entry of this._entries) {
             for (const id of entry.signalIds)
                 disconnectSafely(entry.notification, id);
-            entry.item.destroy(); // also unparents item.actor from _list
+            entry.item.destroy();
         }
         this._entries = [];
-
-        // super.destroy() disconnects messageTray signals (_connect) and destroys this.actor
-        super.destroy();
     }
-
-    // --- private ---
 
     _build() {
         const box = new St.BoxLayout({
@@ -86,7 +83,7 @@ export class NotificationList extends Component {
     }
 
     _connectTray() {
-        // _connect() tracks these for auto-disconnect in super.destroy()
+        // _connect() disconnects these on clean-up
         this._connect(Main.messageTray, 'source-added',
             (_tray, source) => this._listenToSource(source));
         this._connect(Main.messageTray, 'source-removed',
@@ -99,8 +96,8 @@ export class NotificationList extends Component {
     _listenToSource(source) {
         if (this._sourceSignalIds.has(source)) return;
         const ids = [
-            source.connect('notification-added',   (_s, n) => this._add(n)),
-            source.connect('notification-removed', (_s, n) => this._remove(n)),
+            source.connect('notification-added',   this._guard((_s, n) => this._add(n))),
+            source.connect('notification-removed', this._guard((_s, n) => this._remove(n))),
         ];
         for (const n of source.notifications) this._add(n);
         this._sourceSignalIds.set(source, ids);
@@ -117,7 +114,7 @@ export class NotificationList extends Component {
         if (this._entries.find(e => e.notification === notification)) return;
         const item      = new NotificationItem({ notification });
         const signalIds = [
-            notification.connect('destroy', () => this._remove(notification)),
+            notification.connect('destroy', this._guard(() => this._remove(notification))),
         ];
         this._entries.push({ notification, item, signalIds });
         this._list.add_child(item.actor);

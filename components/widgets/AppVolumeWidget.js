@@ -21,18 +21,22 @@ export class AppVolumeWidget extends BaseWidget {
             style_class: 'raven-slider-section',
         });
 
+        this._addCleanup(() => this._removeAll());
         this._connect(this._mixer, 'state-changed',  () => this._sync());
         this._connect(this._mixer, 'stream-added',   (_m, id) => this._add(id));
         this._connect(this._mixer, 'stream-removed', (_m, id) => this._remove(id));
         this._sync();
     }
 
-    destroy() {
-        for (const id of [...this._rows.keys()]) this._remove(id);
-        super.destroy();
-    }
-
     // --- private ---
+
+    _removeAll() {
+        for (const { row, level } of this._rows.values()) {
+            level.destroy();
+            row.destroy();
+        }
+        this._rows.clear();
+    }
 
     // Add rows for every app stream we do not show yet (after start or reconnect).
     _sync() {

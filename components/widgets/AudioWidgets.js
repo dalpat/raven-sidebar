@@ -10,6 +10,7 @@ class DefaultStreamWidget extends SliderWidget {
         super(deps, { icon, label });
         this._mixer = deps.mixer;
         this._level = new StreamLevel(this._mixer, this._row, { iconFor });
+        this._addCleanup(() => this._level.destroy());
         this._connect(this._mixer, 'state-changed', () => this.refresh());
         this._connect(this._mixer, changedSignal,   () => this.refresh());
         this.refresh();
@@ -19,11 +20,6 @@ class DefaultStreamWidget extends SliderWidget {
         const ready = this._mixer.get_state() === Gvc.MixerControlState.READY;
         this._level.setStream(ready ? this._getStream() : null);
         this._level.update();
-    }
-
-    destroy() {
-        this._level.destroy();
-        super.destroy();
     }
 
     // --- private ---

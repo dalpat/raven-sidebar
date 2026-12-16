@@ -15,13 +15,10 @@ export class DndSwitch extends Component {
         super();
         this._settings = new Gio.Settings({ schema_id: SCHEMA });
         this.actor = this._build();
-        this._settings.bind('show-banners', this.actor, 'checked',
+        const button = this.actor;
+        this._settings.bind('show-banners', button, 'checked',
             Gio.SettingsBindFlags.INVERT_BOOLEAN);
-    }
-
-    destroy() {
-        Gio.Settings.unbind(this.actor, 'checked');
-        super.destroy();
+        this._addCleanup(() => Gio.Settings.unbind(button, 'checked'));
     }
 
     // --- private ---

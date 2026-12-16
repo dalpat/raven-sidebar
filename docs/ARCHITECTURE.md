@@ -30,8 +30,11 @@ stylesheet.css            all styles
 1. **Never block the shell.** D-Bus calls are async. No `spawn_sync`, no sync file reads.
 2. **No polling.** React to signals. A timer is fine only while the sidebar is open
    (`onSidebarOpen` starts it, `onSidebarClose` stops it), like the clock.
-3. **Clean up everything in `destroy()`.** Use `this._connect(obj, signal, fn)` for
-   signals on objects you do not own; they are disconnected for you.
+3. **Clean up through the base class.** Use `this._connect(obj, signal, fn)` for signals
+   on objects you do not own, and `this._addCleanup(fn)` for anything else (timers,
+   services). They run once when Raven is turned off. Wrap other callbacks (a service's
+   `onChange`, a timer) in `this._guard(fn)`: if GNOME destroys the widget first (at
+   logout), they stop doing anything.
 4. **Widgets draw; services talk to the system.** Put D-Bus or device code in its own
    class (like `MediaPlayers.js`) or use GNOME's objects (the mixer, `brightnessManager`).
 5. **Reuse GNOME's parts** (slider, switch, mixer) instead of drawing your own.

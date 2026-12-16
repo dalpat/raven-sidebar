@@ -29,7 +29,7 @@ export class StreamLevel {
     }
 
     update() {
-        if (!this._stream) return;
+        if (!this._stream || !this._row.actor) return; // row already gone (logout)
         const level = Math.min(this._stream.volume / this._mixer.get_vol_max_norm(), 1.0);
         this._row.setLevel(level);
         if (this._iconFor) this._row.setIconName(this._iconFor(level, this._stream.is_muted));

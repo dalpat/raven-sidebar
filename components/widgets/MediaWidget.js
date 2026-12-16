@@ -14,20 +14,19 @@ export class MediaWidget extends BaseWidget {
         super(deps);
         this._players = new MediaPlayers();
         this.actor = this._build();
-        this._unsubscribe = this._players.onChange(() => this._sync());
+        const unsubscribe = this._players.onChange(this._guard(() => this._sync()));
+        this._addCleanup(() => {
+            unsubscribe();
+            this._players.destroy();
+            this._players = null;
+        });
         this._sync();
-    }
-
-    destroy() {
-        this._unsubscribe();
-        this._players.destroy();
-        super.destroy();
     }
 
     // --- private ---
 
     _sync() {
-        const p = this._players.current;
+        const p = this._players?.current;
         this.actor.visible = !!p;
         if (!p) return;
 
@@ -77,11 +76,11 @@ export class MediaWidget extends BaseWidget {
             style_class: 'raven-media-controls',
         });
         this._prevButton = this._button('media-skip-backward-symbolic', 'Previous',
-            () => this._players.previous());
+            () => this._players?.previous());
         this._playButton = this._button('media-playback-start-symbolic', 'Play',
-            () => this._players.playPause());
+            () => this._players?.playPause());
         this._nextButton = this._button('media-skip-forward-symbolic', 'Next',
-            () => this._players.next());
+            () => this._players?.next());
         controls.add_child(this._prevButton);
         controls.add_child(this._playButton);
         controls.add_child(this._nextButton);

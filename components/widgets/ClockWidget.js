@@ -8,6 +8,7 @@ export class ClockWidget extends BaseWidget {
         super(deps);
         this._timerId = null;
         this.actor = this._build();
+        this._addCleanup(() => this.onSidebarClose());
     }
 
     onSidebarOpen() {
@@ -27,10 +28,6 @@ export class ClockWidget extends BaseWidget {
         }
     }
 
-    destroy() {
-        this.onSidebarClose();
-        super.destroy();
-    }
 
     _build() {
         const box = new St.BoxLayout({
