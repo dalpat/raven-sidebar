@@ -4,7 +4,7 @@
   <img src="icons/256x256/extension.png" alt="Raven Sidebar" width="120" height="120">
 </p>
 
-A right-hand sidebar for GNOME Shell with a clock, a calendar, sound and brightness sliders, and your notifications. It slides in from the edge and stays out of the way the rest of the time.
+A right-hand sidebar for GNOME Shell with a clock, media controls, sound and brightness sliders, per-app volume, a calendar, and your notifications. It slides in from the edge and stays out of the way the rest of the time.
 
 ![Dark theme](assets/dark.png)
 ![Light theme](assets/light.png)
@@ -14,10 +14,12 @@ A right-hand sidebar for GNOME Shell with a clock, a calendar, sound and brightn
 The sidebar has two tabs. The Widgets tab stacks:
 
 - A clock
-- Volume, microphone and brightness sliders
+- **Media**: cover, title and previous / play / next for the player that is playing (any app that supports MPRIS: Spotify, browsers, most music apps)
+- Volume, microphone and brightness sliders, which also follow changes made elsewhere
+- **Per-app volume** for every app that is playing sound
 - A month calendar you can page through
 
-The Notifications tab mirrors the system tray: dismiss them one at a time or clear the lot.
+The Notifications tab has a **Do Not Disturb** switch (the same setting as in the clock menu) and mirrors the system tray: dismiss them one at a time or clear the lot.
 
 The colours follow your system theme and accent automatically — light or dark, whatever accent you've chosen — so it always matches the rest of the desktop.
 
@@ -67,6 +69,8 @@ The code is plain ES modules, so there's no build step. `dev.sh` copies the exte
 ```bash
 ./dev.sh
 ```
+
+How the code is built, and how to add a widget: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Tests run with `npm test` (Vitest). Check the code style with `npm run lint` (ESLint).
 
