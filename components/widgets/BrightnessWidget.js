@@ -1,8 +1,9 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { SliderWidget } from './SliderWidget.js';
 
-// Screen brightness. Main.brightnessManager needs GNOME 49 or newer; its
-// globalScale is null when no monitor has a backlight.
+// Screen brightness. Main.brightnessManager needs GNOME 49 or newer. Its
+// globalScale is null when no monitor has a backlight, and GNOME can replace
+// it when monitors change (it then emits 'changed'), so we follow that.
 export class BrightnessWidget extends SliderWidget {
     static isAvailable(_deps) {
         return !!Main.brightnessManager;
@@ -10,9 +11,11 @@ export class BrightnessWidget extends SliderWidget {
 
     constructor(deps) {
         super(deps, { icon: 'display-brightness-symbolic', label: 'Brightness' });
-        const scale = Main.brightnessManager.globalScale;
-        if (scale) this._connect(scale, 'notify::value', () => this.refresh());
-        this.refresh();
+        this._scale = null;
+        this._scaleId = 0;
+        this._connect(Main.brightnessManager, 'changed', () => this._watchScale());
+        this._addCleanup(() => this._unwatchScale());
+        this._watchScale();
     }
 
     refresh() {
@@ -22,6 +25,23 @@ export class BrightnessWidget extends SliderWidget {
     }
 
     // --- private ---
+
+    _watchScale() {
+        const scale = Main.brightnessManager.globalScale;
+        if (scale !== this._scale) {
+            this._unwatchScale();
+            this._scale = scale;
+            if (scale)
+                this._scaleId = scale.connect('notify::value', this._guard(() => this.refresh()));
+        }
+        this.refresh();
+    }
+
+    _unwatchScale() {
+        if (this._scaleId) this._scale.disconnect(this._scaleId);
+        this._scaleId = 0;
+        this._scale = null;
+    }
 
     _apply(value) {
         const scale = Main.brightnessManager.globalScale;

@@ -9,12 +9,17 @@ const PREFIX = 'org.mpris.MediaPlayer2.';
 const PATH = '/org/mpris/MediaPlayer2';
 const PLAYER = 'org.mpris.MediaPlayer2.Player';
 const RESCAN_DELAY_MS = 250; // players often appear and change in bursts
+const STATUS_TIMEOUT_MS = 2000; // a frozen player must not hold up the rest
 
-// Which player to show, from [{ name, status }]: the first one that is
-// playing, else the first one. Returns a bus name or null.
-export function pickPlayer(players) {
-    const playing = players.find(p => p.status === 'Playing');
-    return (playing ?? players[0])?.name ?? null;
+// Which player to show, from [{ name, status }] and the one shown now:
+// a playing one (the current one first), else the current one if it is
+// still there, else the first one. Returns a bus name or null.
+export function pickPlayer(players, current = null) {
+    const has = name => players.some(p => p.name === name);
+    const playing = players.filter(p => p.status === 'Playing');
+    if (playing.length) return playing.some(p => p.name === current) ? current : playing[0].name;
+    if (current && has(current)) return current;
+    return players[0]?.name ?? null;
 }
 
 export class MediaPlayers {
@@ -26,6 +31,7 @@ export class MediaPlayers {
         this._bus = null;       // proxy for org.freedesktop.DBus
         this._busId = 0;
         this._rescanId = 0;
+        this._rescanSerial = 0; // only the newest rescan may choose
         this._destroyed = false;
 
         // Any player that starts or stops playing may change which one to
@@ -127,8 +133,10 @@ export class MediaPlayers {
 
     // List the players, ask each for its status, then show the best one.
     _rescan() {
+        if (!this._bus) return; // bus proxy not ready (or failed); it rescans when ready
+        const serial = ++this._rescanSerial;
         this._bus.call('ListNames', null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
-            if (this._destroyed) return;
+            if (this._destroyed || serial !== this._rescanSerial) return;
             let names;
             try {
                 [names] = bus.call_finish(res).deepUnpack();
@@ -139,8 +147,9 @@ export class MediaPlayers {
             names = names.filter(n => n.startsWith(PREFIX));
             Promise.all(names.map(name => this._status(name)))
                 .then(statuses => {
-                    if (this._destroyed) return;
-                    this._choose(pickPlayer(names.map((name, i) => ({ name, status: statuses[i] }))));
+                    if (this._destroyed || serial !== this._rescanSerial) return;
+                    const players = names.map((name, i) => ({ name, status: statuses[i] }));
+                    this._choose(pickPlayer(players, this._name));
                 });
         });
     }
@@ -150,7 +159,7 @@ export class MediaPlayers {
             Gio.DBus.session.call(
                 name, PATH, 'org.freedesktop.DBus.Properties', 'Get',
                 new GLib.Variant('(ss)', [PLAYER, 'PlaybackStatus']),
-                new GLib.VariantType('(v)'), Gio.DBusCallFlags.NONE, -1, null,
+                new GLib.VariantType('(v)'), Gio.DBusCallFlags.NONE, STATUS_TIMEOUT_MS, null,
                 (conn, res) => {
                     try {
                         resolve(conn.call_finish(res).deepUnpack()[0].deepUnpack());

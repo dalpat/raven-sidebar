@@ -14,10 +14,15 @@ export class LevelRow extends Component {
         this._onChange = onChange ?? (() => {});
         // setLevel() must not report our own updates back through onChange.
         this._updating = false;
+        // While onChange runs, the system may report back an in-between state
+        // (e.g. "volume set, still muted"). Moving the slider then would undo
+        // the user's change, so setLevel() waits until onChange is done.
+        this._changing = false;
         this.actor = this._build({ iconName, gicon, label });
     }
 
     setLevel(value) {
+        if (this._changing) return;
         this._updating = true;
         this._slider.value = value;
         this._updating = false;
@@ -67,10 +72,16 @@ export class LevelRow extends Component {
         this._slider = new Slider(0);
         this._slider.accessible_name = label;
         this._slider.connect('notify::value', () => {
-            if (this._updating) return;
+            if (this._updating || this._changing) return;
+            this._changing = true;
+            let applied;
+            try {
+                applied = this._onChange(this._slider.value);
+            } finally {
+                this._changing = false;
+            }
             // onChange returns false when there is no device to change.
-            if (this._onChange(this._slider.value) !== false)
-                this._showPercent(this._slider.value);
+            if (applied !== false) this._showPercent(this._slider.value);
         });
 
         box.add_child(header);
