@@ -25,10 +25,10 @@ The colours follow your system theme and accent automatically — light or dark,
 
 ## Requirements
 
-- GNOME Shell 45–51
+- GNOME Shell 48–51
 - PulseAudio or PipeWire for the sound sliders
 
-The brightness slider needs GNOME 49 or newer and a screen with a backlight that GNOME can control. On older versions it is hidden.
+The brightness slider needs GNOME 49 or newer and a screen with a backlight that GNOME can control. On GNOME 48 it is hidden.
 
 ## Install
 
