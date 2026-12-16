@@ -24,6 +24,7 @@ export class WidgetsPage extends Component {
                 continue;
             }
             if (!widget.actor) {
+                widget.destroy();
                 this._buildErrors[tag] = new Error('widget.actor is null');
                 this._errorActors.push(this._errorLabel(tag));
                 continue;
@@ -57,10 +58,14 @@ export class WidgetsPage extends Component {
 
     // --- private ---
 
+    // Build one widget. If it throws half-way, destroy every component it had
+    // already made, so none of their signals stay connected.
     _safeBuild(tag, fn) {
+        const created = [];
         try {
-            return fn();
+            return Component.collect(created, fn);
         } catch (e) {
+            for (const component of created.reverse()) component.destroy();
             this._buildErrors[tag] = e;
             console.error(`[Raven] ${tag}:`, e);
             return null;

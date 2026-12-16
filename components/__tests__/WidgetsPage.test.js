@@ -216,6 +216,24 @@ describe('WidgetsPage', () => {
         });
     });
 
+    describe('clean-up after a failed build', () => {
+        test('signals connected before a constructor throws are disconnected', () => {
+            const obj = { connect: vi.fn(() => 5), disconnect: vi.fn() };
+            class HalfBuilt extends BaseWidget {
+                constructor(deps) {
+                    super(deps);
+                    this._connect(obj, 'changed', () => {});
+                    throw new Error('half way');
+                }
+            }
+            WIDGETS.push(HalfBuilt);
+            const page = new WidgetsPage();
+
+            expect(page._widgets).toHaveLength(0);
+            expect(obj.disconnect).toHaveBeenCalledWith(5);
+        });
+    });
+
     describe('null-actor validation', () => {
         test('renders an error label when a widget has a null actor', () => {
             const good = makeWidgetClass({ id: 'good' });

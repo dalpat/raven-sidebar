@@ -28,7 +28,21 @@ export function disconnectSafely(obj, id) {
 }
 
 export class Component {
+    static _collectors = [];
+
+    // Run fn(). Every Component created meanwhile is added to `created`, so a
+    // caller can destroy them if fn() throws half-way (see WidgetsPage).
+    static collect(created, fn) {
+        Component._collectors.push(created);
+        try {
+            return fn();
+        } finally {
+            Component._collectors.pop();
+        }
+    }
+
     constructor() {
+        Component._collectors.at(-1)?.push(this);
         this._cleanups = [];     // run once, on destroy()
         this._actor = null;
         this._actorDestroyId = 0;

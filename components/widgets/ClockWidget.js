@@ -13,12 +13,17 @@ export class ClockWidget extends BaseWidget {
 
     onSidebarOpen() {
         this._tick();
-        if (!this._timerId) {
-            this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
-                this._tick();
-                return GLib.SOURCE_CONTINUE;
-            });
-        }
+        if (!this._timerId) this._scheduleNextMinute();
+    }
+
+    // Wake up when the next minute starts, so the time is never a minute late.
+    _scheduleNextMinute() {
+        const secs = 60 - GLib.DateTime.new_now_local().get_second();
+        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, secs, () => {
+            this._tick();
+            this._scheduleNextMinute();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     onSidebarClose() {

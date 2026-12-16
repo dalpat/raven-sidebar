@@ -134,9 +134,12 @@ export class NotificationList extends Component {
         this._updateUI();
     }
 
+    // Like GNOME's own "Clear": resident notifications (ones an app asks to keep) stay.
     _clearAll() {
-        for (const { notification } of [...this._entries])
+        for (const { notification } of [...this._entries]) {
+            if (notification.resident) continue;
             try { notification.destroy(); } catch (_) { this._remove(notification); }
+        }
     }
 
     _updateUI() {

@@ -3,16 +3,30 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import { Component } from './Component.js';
 
-// Stateless single-notification row. Props: { notification }
-// Dismiss button calls notification.destroy(), which signals the parent list.
+// One notification row. Props: { notification }
+// It follows changes to the notification (GNOME updates the same object when
+// an app replaces a notification, e.g. progress or message counts).
+// The dismiss button calls notification.destroy(), which the list hears.
 export class NotificationItem extends Component {
     constructor({ notification }) {
         super();
         this._notification = notification;
         this.actor         = this._build();
+        for (const prop of ['title', 'body', 'gicon'])
+            this._connect(notification, `notify::${prop}`, () => this._sync());
+        this._sync();
     }
 
     // --- private ---
+
+    _sync() {
+        const n = this._notification;
+        this._title.text = n.title || 'Notification';
+        this._body.text = n.body || '';
+        this._body.visible = !!n.body;
+        if (n.gicon) this._icon.gicon = n.gicon;
+        else this._icon.icon_name = 'dialog-information-symbolic';
+    }
 
     _build() {
         const item = new St.BoxLayout({
@@ -20,39 +34,22 @@ export class NotificationItem extends Component {
             style_class: 'raven-notif-item',
         });
 
-        // Icon
-        const icon = this._notification.gicon
-            ? new St.Icon({ gicon: this._notification.gicon, icon_size: 20,
-                style_class: 'raven-notif-icon' })
-            : new St.Icon({ icon_name: 'dialog-information-symbolic', icon_size: 20,
-                style_class: 'raven-notif-icon-fallback' });
-        item.add_child(icon);
+        this._icon = new St.Icon({ icon_size: 20, style_class: 'raven-notif-icon' });
+        item.add_child(this._icon);
 
-        // Title + body
         const textBox = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
             x_expand:    true,
             style_class: 'raven-notif-text-box',
         });
-        textBox.add_child(new St.Label({
-            text:        this._notification.title || 'Notification',
-            x_expand:    true,
-            style_class: 'raven-notif-title',
-        }));
-        if (this._notification.body) {
-            const body = new St.Label({
-                text:        this._notification.body,
-                x_expand:    true,
-                style_class: 'raven-notif-body',
-            });
-            body.clutter_text.set_line_wrap(true);
-            body.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
-            textBox.add_child(body);
-        }
+        this._title = new St.Label({ x_expand: true, style_class: 'raven-notif-title' });
+        this._body = new St.Label({ x_expand: true, style_class: 'raven-notif-body' });
+        this._body.clutter_text.set_line_wrap(true);
+        this._body.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
+        textBox.add_child(this._title);
+        textBox.add_child(this._body);
         item.add_child(textBox);
 
-        // Dismiss button — calls notification.destroy(), which fires 'destroy' signal
-        // that NotificationList listens to for removal
         const dismiss = new St.Button({
             style_class: 'raven-dismiss-btn',
             can_focus: true,
