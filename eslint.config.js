@@ -10,10 +10,8 @@ export default [
             sourceType: 'module',
             globals: {
                 ...globals.es2024,
-                global: 'readonly',   // GNOME Shell's global object
+                global: 'readonly',
                 console: 'readonly',
-                TextEncoder: 'readonly',
-                TextDecoder: 'readonly',
             },
         },
         rules: {
@@ -22,6 +20,10 @@ export default [
             'semi': ['error', 'always'],
             'no-empty': ['error', { allowEmptyCatch: false }],
             'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+            'curly': ['error', 'multi-or-nest', 'consistent'],
+            'nonblock-statement-body-position': ['error', 'below'],
+            'key-spacing': ['error', { beforeColon: false, afterColon: true, mode: 'strict' }],
+            'no-multi-spaces': 'error',
         },
     },
     {
