@@ -5,7 +5,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "pack": "./pack.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

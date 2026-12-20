@@ -101,6 +101,20 @@ How the code is built, and how to add a widget: [docs/ARCHITECTURE.md](docs/ARCH
 
 Tests run with `npm test` (Vitest). Check the code style with `npm run lint` (ESLint).
 
+## Releasing on extensions.gnome.org
+
+1. Commit everything and make sure `npm run lint` and `npm test` pass.
+2. Build the ZIP:
+
+   ```bash
+   npm run pack
+   ```
+
+   This writes `dist/raven-sidebar@dalpat.github.io.shell-extension.zip`. It packs the last commit, with only the files the extension needs (no tests, docs or screenshots).
+3. Log in at [extensions.gnome.org](https://extensions.gnome.org/upload/), upload the ZIP and wait for the review. The site sets the version number itself.
+
+Read the [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html) before uploading.
+
 ## License
 
 GPL-2.0-or-later — see [LICENSE](LICENSE). Notes for contributors are in [CONTRIBUTING.md](CONTRIBUTING.md).

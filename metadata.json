@@ -5,6 +5,7 @@
   "shell-version": ["48", "49", "50", "51"],
   "url": "https://github.com/dalpat/raven-sidebar",
   "version": 1,
+  "version-name": "2.0",
   "settings-schema": "org.gnome.shell.extensions.raven-sidebar",
   "icon": "icons/extension.svg"
 }
