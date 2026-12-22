@@ -18,7 +18,7 @@ components/
   BaseWidget.js           what every widget looks like (see "Add a widget")
   LevelRow.js             icon + name + percent + GNOME slider
   StreamLevel.js          ties one sound stream to a LevelRow, both ways
-  MediaPlayers.js         service (no UI): finds music players over D-Bus (MPRIS)
+  MediaPlayers.js         picks the player to show from GNOME's own MPRIS code
 
   widgets/                one file per widget; index.js sets the order
     ClockWidget, MediaWidget, AudioWidgets (volume, microphone),
@@ -34,18 +34,23 @@ icons/raven-sidebar-symbolic.svg   the panel icon
    (`onSidebarOpen` starts it, `onSidebarClose` stops it), like the clock.
 3. **Clean up through the base class.** Use `this._connect(obj, signal, fn)` for signals
    on objects you do not own, and `this._addCleanup(fn)` for anything else (timers,
-   services). They run once when Raven is turned off. Wrap other callbacks (a service's
-   `onChange`, a timer) in `this._guard(fn)`: if GNOME destroys the widget first (at
-   logout), they stop doing anything.
-4. **Widgets draw; services talk to the system.** Put D-Bus or device code in its own
-   class (like `MediaPlayers.js`) or use GNOME's objects (the mixer, `brightnessManager`).
-5. **Reuse GNOME's parts** (slider, switch, mixer) instead of drawing your own.
+   services). `destroy()` runs them once, newest first, when Raven is turned off.
+4. **Reuse GNOME's parts** (slider, switch, mixer, MPRIS, `brightnessManager`) instead of
+   writing your own.
+5. **Keep it small.** No code for cases that cannot happen, no defensive layers "just in
+   case". If something breaks, GNOME logs it and we fix the cause.
 6. **Keyboard first.** Every control that does something can take focus
    (`can_focus: true` on buttons) and has an `accessible_name` when it shows only an
    icon. Text that does nothing is a label, not a button. The sidebar holds the keyboard
    while open, so Tab and the arrow keys reach your widget with no extra code.
 7. **Styles go in `stylesheet.css`**, class names start with `raven-`, and colours come
-   from the theme (`-st-accent-color`, the text colour). No fixed colours.
+   from the theme (`-st-accent-color`, the text colour). No fixed colours. Cards use the
+   shared `raven-card` class.
+8. **Zero comments.** Names and structure explain the code. A comment is a last resort,
+   only when the code cannot show *why* something is done, and never says *what* it does.
+   Before writing one, try a better name or a smaller function first.
+9. **One style, checked by ESLint** (`npm run lint`): 4 spaces, single quotes, braces only
+   where needed, no aligned values.
 
 ## Add a widget
 
@@ -56,22 +61,25 @@ icons/raven-sidebar-symbolic.svg   the panel icon
    import { BaseWidget } from '../BaseWidget.js';
 
    export class MyWidget extends BaseWidget {
-       static get section() { return 'My Section'; } // optional heading above it
-       static isAvailable(deps) { return true; }      // optional: skip it on some systems
+       static section = 'My Section';
 
-       constructor(deps) {                            // deps.mixer = GNOME's sound mixer
-           super(deps);
+       constructor(deps) {
+           super();
            this.actor = new St.Label({ text: 'Hello' });
        }
 
-       onSidebarOpen() {}   // refresh, start timers
-       onSidebarClose() {}  // stop timers
+       onSidebarOpen() {}
 
-       destroy() {          // free your own things, then:
-           super.destroy();
-       }
+       onSidebarClose() {}
    }
    ```
+
+   - `section` (optional) adds a heading above the widget.
+   - `static isAvailable(deps)` (optional) returns false to skip the widget on some systems.
+   - `deps.mixer` is GNOME's sound mixer.
+   - `onSidebarOpen` refreshes and starts timers; `onSidebarClose` stops them.
+   - Register clean-up with `this._connect` and `this._addCleanup`; override `destroy()`
+     only for children you create yourself, and call `super.destroy()` last.
 
    To hide the widget when it has nothing to show, set `this.actor.visible = false`.
    Its heading hides with it.
@@ -79,6 +87,3 @@ icons/raven-sidebar-symbolic.svg   the panel icon
    appear.
 3. Add its styles to `stylesheet.css`.
 4. Check: `npm run lint`, `npm test`, then try it with `./dev.sh`.
-
-If a widget fails while it is built, the page shows a small error label in its place, the
-parts it had already made are cleaned up, and the other widgets keep working.

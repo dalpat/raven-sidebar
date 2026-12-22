@@ -6,20 +6,19 @@ import { BaseWidget } from '../BaseWidget.js';
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 export class CalendarWidget extends BaseWidget {
-    static get section() { return 'Calendar'; }
+    static section = 'Calendar';
 
-    constructor(deps) {
-        super(deps);
+    constructor() {
+        super();
         this._calDate = GLib.DateTime.new_now_local();
         this._today = this._calDate;
         this.actor = this._build();
     }
 
-    // Redraw when the day has changed since the last draw. Follow "today" into
-    // a new month, unless the user paged to another month.
     onSidebarOpen() {
         const now = GLib.DateTime.new_now_local();
-        if (now.format('%F') === this._today.format('%F')) return;
+        if (now.format('%F') === this._today.format('%F')) 
+            return;
         if (this._calDate.format('%Y-%m') === this._today.format('%Y-%m'))
             this._calDate = now;
         this._today = now;
@@ -86,7 +85,6 @@ export class CalendarWidget extends BaseWidget {
         const startOffset = new Date(year, month - 1, 1).getDay();
         const daysInMonth = new Date(year, month, 0).getDate();
 
-        // Days are plain text: clicking a day does nothing, so it takes no focus.
         const cell = (text, styleClass) => new St.Bin({
             x_expand: true,
             style_class: styleClass,
@@ -101,7 +99,8 @@ export class CalendarWidget extends BaseWidget {
         let col = startOffset;
         let row = new St.BoxLayout({ x_expand: true });
 
-        for (let i = 0; i < startOffset; i++) row.add_child(makeBlank());
+        for (let i = 0; i < startOffset; i++) 
+            row.add_child(makeBlank());
 
         for (let day = 1; day <= daysInMonth; day++) {
             const dayOfWeek = (startOffset + day - 1) % 7;
@@ -112,8 +111,10 @@ export class CalendarWidget extends BaseWidget {
                 day === today.get_day_of_month();
 
             let cls = 'raven-cal-day';
-            if (isToday) cls += ' raven-cal-today';
-            else if (isWeekend) cls += ' raven-cal-weekend';
+            if (isToday) 
+                cls += ' raven-cal-today';
+            else if (isWeekend) 
+                cls += ' raven-cal-weekend';
 
             row.add_child(cell(String(day), cls));
 
@@ -133,7 +134,6 @@ export class CalendarWidget extends BaseWidget {
         }
     }
 
-    // ‹ or › button. After the month redraws, the new button keeps the focus.
     _navButton(label, accessibleName, months) {
         const button = new St.Button({
             label,
@@ -145,10 +145,13 @@ export class CalendarWidget extends BaseWidget {
             const hadFocus = button.has_key_focus();
             this._calDate = this._calDate.add_months(months);
             this._render();
-            if (hadFocus) (months < 0 ? this._prevButton : this._nextButton).grab_key_focus();
+            if (hadFocus) 
+                (months < 0 ? this._prevButton : this._nextButton).grab_key_focus();
         });
-        if (months < 0) this._prevButton = button;
-        else this._nextButton = button;
+        if (months < 0) 
+            this._prevButton = button;
+        else 
+            this._nextButton = button;
         return button;
     }
 }

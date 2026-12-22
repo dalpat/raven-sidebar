@@ -1,11 +1,4 @@
 #!/bin/bash
-# Build the ZIP for extensions.gnome.org.
-#
-# It packs the committed files (git HEAD), not your working copy, and only
-# what the extension needs at runtime: no tests, docs, screenshots or
-# compiled schemas.
-#
-# Usage: ./pack.sh [output-dir]     (default: dist/)
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

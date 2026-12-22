@@ -11,12 +11,6 @@ import { NotificationsPage } from './NotificationsPage.js';
 const WIDTH = 380;
 const DURATION = 250;
 
-// The sliding panel, with the tab bar and the two pages. API: toggle(), show(), hide().
-//
-// _root covers the primary monitor while open. It catches clicks and taps
-// outside the panel and the Escape key, and clips the panel to this monitor.
-// While open the sidebar takes the keyboard (Main.pushModal, as GNOME's own
-// menus do): Tab and the arrow keys move between its controls.
 export class Sidebar extends Component {
     constructor() {
         super();
@@ -28,22 +22,23 @@ export class Sidebar extends Component {
         this._notifsPage = new NotificationsPage();
 
         this._build();
-        // Monitors changed while open: close; show() places it again.
         this._connect(Main.layoutManager, 'monitors-changed', () => this.hide());
-        // Keep the focused control in view while moving with the keyboard.
         this._connect(global.stage, 'notify::key-focus', () => this._scrollToFocus());
     }
 
     toggle() {
-        if (this._open) this.hide();
-        else this.show();
+        if (this._open) 
+            this.hide();
+        else 
+            this.show();
     }
 
     show() {
-        if (this._open) return;
+        if (this._open) 
+            return;
         this._open = true;
 
-        const monitor = this._getMonitor();
+        const monitor = Main.layoutManager.primaryMonitor;
         const panelH = Main.panel.height;
         this._root.set_position(monitor.x, monitor.y);
         this._root.set_size(monitor.width, monitor.height);
@@ -66,7 +61,8 @@ export class Sidebar extends Component {
     }
 
     hide() {
-        if (!this._open) return;
+        if (!this._open) 
+            return;
         this._open = false;
 
         this._releaseKeyboard();
@@ -96,23 +92,14 @@ export class Sidebar extends Component {
         this._root = null;
         this._shell = null;
 
-        this._disconnectAll();
+        super.destroy();
     }
-
-    // --- private ---
 
     _releaseKeyboard() {
-        if (!this._grab) return;
+        if (!this._grab) 
+            return;
         Main.popModal(this._grab);
         this._grab = null;
-    }
-
-    // primaryMonitor can be null early in startup or in a nested
-    // (devkit) shell where no primary is assigned — fall back safely.
-    _getMonitor() {
-        return Main.layoutManager.primaryMonitor ||
-            Main.layoutManager.monitors[0] ||
-            { x: 0, y: 0, width: 1920, height: 1080 };
     }
 
     _focusFirst() {
@@ -121,7 +108,8 @@ export class Sidebar extends Component {
 
     _scrollToFocus() {
         const focus = global.stage.key_focus;
-        if (!this._open || !focus) return;
+        if (!this._open || !focus) 
+            return;
         for (const page of [this._widgetsPage, this._notifsPage]) {
             if (page.actor.visible && page.actor.contains(focus))
                 ensureActorVisibleInScrollView(page.actor, focus);
@@ -130,42 +118,41 @@ export class Sidebar extends Component {
 
     _build() {
         this._root = new St.Widget({
-            reactive:           true,
-            visible:            false,
+            reactive: true,
+            visible: false,
             clip_to_allocation: true,
         });
         this._root.connect('button-press-event', (_a, event) => this._onPointer(event));
         this._root.connect('touch-event', (_a, event) => {
-            if (event.type() !== Clutter.EventType.TOUCH_BEGIN) return Clutter.EVENT_PROPAGATE;
+            if (event.type() !== Clutter.EventType.TOUCH_BEGIN) 
+                return Clutter.EVENT_PROPAGATE;
             return this._onPointer(event);
         });
         this._root.connect('key-press-event', (_a, event) => this._onKey(event));
 
-        // 'popup-menu-content' gives the shell's themed menu surface; our
-        // 'raven-sidebar' rules only change the shape, never the colours.
         this._shell = new St.BoxLayout({
             style_class: 'popup-menu-content raven-sidebar',
             orientation: Clutter.Orientation.VERTICAL,
-            reactive:    true,
-            width:       WIDTH,
+            reactive: true,
+            width: WIDTH,
         });
         this._shell.add_child(this._tabBar.actor);
         this._shell.add_child(this._widgetsPage.actor);
         this._shell.add_child(this._notifsPage.actor);
-        this._notifsPage.actor.hide(); // start on the Widgets tab
+        this._notifsPage.actor.hide();
         this._root.add_child(this._shell);
         global.focus_manager.add_group(this._shell);
 
         Main.layoutManager.addChrome(this._root, {
-            affectsStruts:   false,
+            affectsStruts: false,
             trackFullscreen: false,
         });
     }
 
-    // A click or tap outside the panel closes it.
     _onPointer(event) {
         const target = global.stage.get_event_actor(event);
-        if (target && this._shell.contains(target)) return Clutter.EVENT_PROPAGATE;
+        if (target && this._shell.contains(target)) 
+            return Clutter.EVENT_PROPAGATE;
         this.hide();
         return Clutter.EVENT_STOP;
     }
@@ -176,8 +163,6 @@ export class Sidebar extends Component {
             this.hide();
             return Clutter.EVENT_STOP;
         }
-        // Focus was lost (e.g. the focused notification was dismissed):
-        // the next Tab or arrow key starts again at the top.
         const moveKeys = [Clutter.KEY_Tab, Clutter.KEY_ISO_Left_Tab, Clutter.KEY_Up,
             Clutter.KEY_Down, Clutter.KEY_Left, Clutter.KEY_Right];
         const focus = global.stage.key_focus;
@@ -192,6 +177,7 @@ export class Sidebar extends Component {
         const toWidgets = tab === TAB.WIDGETS;
         this._widgetsPage.actor.visible = toWidgets;
         this._notifsPage.actor.visible = !toWidgets;
-        if (!toWidgets) this._notifsPage.onVisible();
+        if (!toWidgets) 
+            this._notifsPage.onVisible();
     }
 }

@@ -4,7 +4,6 @@ import { Component } from './Component.js';
 import { NotificationList } from './NotificationList.js';
 import { DndSwitch } from './DndSwitch.js';
 
-// Notifications tab: the Do Not Disturb switch above a live NotificationList.
 export class NotificationsPage extends Component {
     constructor() {
         super();
@@ -13,7 +12,6 @@ export class NotificationsPage extends Component {
         this.actor = this._build();
     }
 
-    // Call when this tab becomes visible to pick up missed notifications.
     onVisible() {
         this._list.refresh();
     }
@@ -24,20 +22,18 @@ export class NotificationsPage extends Component {
         super.destroy();
     }
 
-    // --- private ---
-
     _build() {
         const scroll = new St.ScrollView({
-            hscrollbar_policy:  St.PolicyType.NEVER,
-            vscrollbar_policy:  St.PolicyType.AUTOMATIC,
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: true,
-            x_expand:           true,
-            y_expand:           true,
+            x_expand: true,
+            y_expand: true,
         });
 
         const content = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL,
-            x_expand:    true,
+            x_expand: true,
             style_class: 'raven-notifs-content',
         });
         content.add_child(this._dnd.actor);
